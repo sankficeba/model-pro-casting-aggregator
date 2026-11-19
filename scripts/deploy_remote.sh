@@ -104,14 +104,19 @@ for s in "${services[@]}"; do
   [[ "$st" == "running restarts=0" ]] || rollback
 done
 if [[ " ${services[*]} " == *" app "* ]]; then
-  if $D logs --since 1m tg_parser_app 2>&1 | grep -q Traceback; then
-    $D logs --since 1m tg_parser_app 2>&1 | grep -A5 Traceback | head -20; rollback
+  # Логи сначала в переменную: `docker logs | grep -q` под pipefail даёт 141
+  # (grep -q выходит на первом совпадении, docker logs ловит SIGPIPE) —
+  # и здоровый деплой откатывался.
+  APP_LOGS=$($D logs --since 1m tg_parser_app 2>&1 || true)
+  if grep -q Traceback <<<"$APP_LOGS"; then
+    grep -A5 Traceback <<<"$APP_LOGS" | head -20 || true; rollback
   fi
-  $D logs --since 1m tg_parser_app 2>&1 | grep -q "aiogram-бот запущен" || rollback
+  grep -q "aiogram-бот запущен" <<<"$APP_LOGS" || rollback
   $D exec tg_parser_caddy wget -qO- http://api:8000/api/health >/dev/null || rollback
 fi
 if [[ " ${services[*]} " == *" webapp "* ]]; then
-  $D exec tg_parser_caddy wget -qO- http://webapp/app | grep -q '<div id="root">' || rollback
+  WEB_HTML=$($D exec tg_parser_caddy wget -qO- http://webapp/app || true)
+  grep -q '<div id="root">' <<<"$WEB_HTML" || rollback
 fi
 
 # Оставляем 3 последних rollback-метки, кандидаты удаляем.
