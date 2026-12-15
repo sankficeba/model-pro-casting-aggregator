@@ -1,139 +1,67 @@
+import { useEffect, type ReactNode } from "react";
 import { useLang } from "./i18n";
+import { SiteShell } from "./site/SiteChrome";
+import {
+  BOT_URL,
+  BOT_USERNAME,
+  EMAIL,
+  INN,
+  OGRNIP,
+  OWNER_EN,
+  OWNER_RU,
+  SITE_URL,
+} from "./site/business";
 
-const GOLD  = "#c9a96e";
-const WHITE = "#ffffff";
-const SERIF = "'Playfair Display', 'Cormorant Garamond', Georgia, serif";
-const SANS  = "'Inter', 'Segoe UI', Arial, sans-serif";
-
-const BOT_USERNAME = "ModelProAgency_bot";
-const BOT_URL   = `https://t.me/${BOT_USERNAME}`;
-const SITE_URL  = "https://modelpro.agency";
-const EMAIL     = "semen.ryab0v@yandex.ru";
-const INN       = "502018424008";
-const OGRNIP    = "325508100609056";
-const OWNER     = "Индивидуальный предприниматель Рябов Семён Кириллович";
-const DATE      = "17 июня 2026 года";       // редакция Политики конфиденциальности
-const OFFER_DATE = "12 ноября 2026 года";    // редакция оферты: оплата и тарифы — в боте, пробный период
+// Редакции документов. Обновлены 15.12.2026 в связи со сменой исполнителя
+// (оператора персональных данных).
+const DATE_RU = "15 декабря 2026 года";       // Политика конфиденциальности
+const DATE_EN = "December 15, 2026";
+const OFFER_DATE_RU = "15 декабря 2026 года"; // Публичная оферта
+const OFFER_DATE_EN = "December 15, 2026";
 
 /* ── Shared layout ─────────────────────────────────────────────────────── */
 
-function LegalLayout({ title, children }: { title: string; children: React.ReactNode }) {
-  const { t, lang, setLang } = useLang();
+function LegalLayout({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
+  const { t } = useLang();
+  const path = window.location.pathname;
+  const docs = [
+    { href: "/offer", label: t("Публичная оферта", "Public offer") },
+    { href: "/privacy", label: t("Политика конфиденциальности", "Privacy policy") },
+    { href: "/contacts", label: t("Контакты и реквизиты", "Contacts & details") },
+  ];
+
+  useEffect(() => {
+    document.title = `${title} — ModelPro Agency`;
+    document.documentElement.lang = t("ru", "en");
+  }, [title, t]);
 
   return (
-    <div style={{ minHeight: "100vh", background: "#fafaf8", fontFamily: SANS, color: "#1a1a1a" }}>
-      {/* header */}
-      <header style={{
-        background: "#0a0a0a",
-        borderBottom: `1px solid rgba(201,169,110,.18)`,
-        padding: "18px 48px",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 12,
-      }}>
-        <a href="/" style={{ textDecoration: "none", display: "flex", flexDirection: "column", gap: 2 }}>
-          <span style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 18, letterSpacing: 1, color: WHITE }}>MP</span>
-          <span style={{ fontSize: 8, letterSpacing: 3, color: GOLD, textTransform: "uppercase" }}>Agency</span>
-        </a>
-        <nav style={{ display: "flex", gap: 28, alignItems: "center" }}>
-          {[
-            { label: t("Оферта", "Offer"),   href: "/offer"    },
-            { label: t("Конфиденциальность", "Privacy"), href: "/privacy" },
-            { label: t("Контакты", "Contacts"), href: "/contacts" },
-          ].map(({ label, href }) => (
-            <a key={href} href={href} style={{
-              fontSize: 12, letterSpacing: 1, textTransform: "uppercase",
-              color: window.location.pathname === href ? GOLD : "rgba(255,255,255,.45)",
-              textDecoration: "none",
-              transition: "color .2s",
-            }}>{label}</a>
-          ))}
-          <button
-            onClick={() => setLang(lang === "ru" ? "en" : "ru")}
-            style={{
-              fontSize: 12, letterSpacing: 1, textTransform: "uppercase",
-              color: "rgba(255,255,255,.45)", background: "none", border: "none",
-              cursor: "pointer", fontFamily: SANS, padding: 0,
-            }}
-          >
-            {lang === "ru" ? "EN" : "RU"}
-          </button>
-        </nav>
-      </header>
-
-      {/* hero */}
-      <div style={{ background: "#0a0a0a", padding: "56px 48px 48px", borderBottom: `1px solid rgba(201,169,110,.1)` }}>
-        <div style={{ maxWidth: 800, margin: "0 auto" }}>
-          <p style={{ fontSize: 11, letterSpacing: 4, textTransform: "uppercase", color: GOLD, marginBottom: 16, fontFamily: SANS }}>
-            Model Promo Agency
-          </p>
-          <h1 style={{ fontFamily: SERIF, fontWeight: 700, fontSize: "clamp(28px,4vw,42px)", color: WHITE, margin: 0, lineHeight: 1.2 }}>
-            {title}
-          </h1>
+    <SiteShell>
+      <div className="s-doc-hero">
+        <div className="s-container">
+          <nav className="s-crumbs" aria-label={t("Навигационная цепочка", "Breadcrumb")}>
+            <a href="/">{t("Главная", "Home")}</a> / <span>{t("Документы", "Documents")}</span>
+          </nav>
+          <h1 className="s-h1">{title}</h1>
+          {lead && <p className="s-lead" style={{ marginTop: 12, maxWidth: 680 }}>{lead}</p>}
         </div>
       </div>
-
-      {/* content */}
-      <main style={{ maxWidth: 800, margin: "0 auto", padding: "56px 48px 80px" }}>
-        {children}
-      </main>
-
-      {/* footer */}
-      <footer style={{
-        background: "#0a0a0a",
-        borderTop: `1px solid rgba(255,255,255,.06)`,
-        padding: "32px 48px",
-        display: "flex",
-        justifyContent: "space-between",
-        flexWrap: "wrap",
-        gap: 12,
-        alignItems: "center",
-      }}>
-        <div style={{ fontSize: 11, color: "rgba(255,255,255,.2)", fontFamily: SANS }}>
-          © {new Date().getFullYear()} Model Promo Agency · {t(OWNER, "Individual Entrepreneur Semyon Kirillovich Ryabov")}
-        </div>
-        <div style={{ display: "flex", gap: 20 }}>
-          {[
-            { label: t("Оферта", "Offer"),   href: "/offer"    },
-            { label: t("Конфиденциальность", "Privacy"), href: "/privacy" },
-            { label: t("Контакты", "Contacts"), href: "/contacts" },
-          ].map(({ label, href }) => (
-            <a key={href} href={href} style={{
-              fontSize: 11, color: "rgba(255,255,255,.25)", textDecoration: "none", fontFamily: SANS,
-            }}>{label}</a>
-          ))}
-        </div>
-      </footer>
-
-      <style>{`
-        @media (max-width: 600px) {
-          header, main, footer { padding-left: 20px !important; padding-right: 20px !important; }
-        }
-        .legal h2 { font-family: ${SERIF}; font-size: 18px; font-weight: 700; margin: 40px 0 12px; color: #111; }
-        .legal h3 { font-size: 14px; font-weight: 600; margin: 24px 0 8px; color: #333; }
-        .legal p  { font-size: 15px; line-height: 1.8; color: #444; margin: 0 0 14px; }
-        .legal ul { padding-left: 20px; margin: 0 0 14px; }
-        .legal li { font-size: 15px; line-height: 1.8; color: #444; margin-bottom: 4px; }
-        .legal a  { color: ${GOLD}; text-decoration: none; }
-        .legal .meta {
-          font-size: 13px; color: #888; background: #f0ede8;
-          border-left: 3px solid ${GOLD}; padding: 12px 16px;
-          border-radius: 0 4px 4px 0; margin-bottom: 36px; line-height: 1.7;
-        }
-        .legal .section-num {
-          display: inline-block; width: 28px; height: 28px;
-          background: ${GOLD}; color: #fff; border-radius: 50%;
-          text-align: center; line-height: 28px; font-size: 13px;
-          font-weight: 700; margin-right: 10px; flex-shrink: 0;
-        }
-        .legal .section-title {
-          display: flex; align-items: center; margin: 40px 0 12px;
-        }
-        .legal .section-title h2 { margin: 0; }
-      `}</style>
-    </div>
+      <div className="s-container s-doc-layout">
+        <aside className="s-doc-aside">
+          <nav aria-label={t("Документы", "Documents")}>
+            <h2>{t("Документы", "Documents")}</h2>
+            <ul>
+              {docs.map((d) => (
+                <li key={d.href}>
+                  <a href={d.href} aria-current={path === d.href ? "page" : undefined}>{d.label}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </aside>
+        <div>{children}</div>
+      </div>
+    </SiteShell>
   );
 }
 
@@ -146,9 +74,9 @@ export function OfferPage() {
     <LegalLayout title={t("Публичная оферта", "Public Offer")}>
       <div className="legal">
         <div className="meta">
-          <strong>{t(OWNER, "Individual Entrepreneur Semyon Kirillovich Ryabov")}</strong><br />
+          <strong>{t(OWNER_RU, OWNER_EN)}</strong><br />
           {t("ИНН", "Tax ID (INN)")}: {INN} · {t("ОГРНИП", "OGRNIP")}: {OGRNIP}<br />
-          {t("Сайт", "Website")}: <a href={SITE_URL}>{SITE_URL}</a> · {t("Редакция от", "Revision dated")} {t(OFFER_DATE, "November 12, 2026")}
+          {t("Сайт", "Website")}: <a href={SITE_URL}>{SITE_URL}</a> · {t("Редакция от", "Revision dated")} {t(OFFER_DATE_RU, OFFER_DATE_EN)}
         </div>
 
         <div className="section-title"><span className="section-num">1</span><h2>{t("Термины и определения", "Definitions")}</h2></div>
@@ -168,13 +96,13 @@ export function OfferPage() {
           "дееспособное физическое лицо старше 18 лет, совершившее Акцепт.",
           "a legally capable individual over the age of 18 who has performed the Acceptance.",
         )}</p>
-        <p><strong>{t("Сервис", "Service")}</strong> — {t("агрегатор кастингов и вакансий «Model Promo Agency», доступный через Telegram-бота", "the “Model Promo Agency” casting and job aggregator, accessible via the Telegram bot")} <a href={BOT_URL}>@{BOT_USERNAME}</a> {t("и мини-приложение по адресу", "and the mini-app at")} <a href={SITE_URL + "/app"}>{SITE_URL}/app</a>.</p>
-        <p><strong>{t("Администрация", "Administration")}</strong> — {t(OWNER, "Individual Entrepreneur Semyon Kirillovich Ryabov")}, {t("владелец и оператор Сервиса.", "the owner and operator of the Service.")}</p>
+        <p><strong>{t("Сервис", "Service")}</strong> — {t("агрегатор кастингов и вакансий «ModelPro Agency», доступный через Telegram-бота", "the “ModelPro Agency” casting and job aggregator, accessible via the Telegram bot")} <a href={BOT_URL}>@{BOT_USERNAME}</a> {t("и мини-приложение по адресу", "and the mini-app at")} <a href={SITE_URL + "/app"}>{SITE_URL}/app</a>.</p>
+        <p><strong>{t("Администрация", "Administration")}</strong> — {t(OWNER_RU, OWNER_EN)}, {t("владелец и оператор Сервиса.", "the owner and operator of the Service.")}</p>
 
         <div className="section-title"><span className="section-num">2</span><h2>{t("Предмет соглашения", "Subject of the Agreement")}</h2></div>
         <p>{t(
-          "Администрация предоставляет Пользователю доступ к платному функционалу Сервиса: подбор актуальных кастингов и вакансий (для актёров и моделей, event-персонала, разнорабочих и административного персонала), агрегированных из 200+ Telegram-каналов, по анкете Пользователя; получение уведомлений о подходящих предложениях в режиме реального времени; переход к исходным объявлениям для связи с работодателем.",
-          "The Administration provides the User with access to the Service's paid functionality: matching of current castings and job openings (for actors and models, event staff, general laborers, and administrative staff), aggregated from 200+ Telegram channels, to the User's profile; real-time notifications of matching offers; and access to the original postings to contact the employer.",
+          "Администрация предоставляет Пользователю доступ к платному функционалу Сервиса: подбор актуальных кастингов и вакансий (для актёров и моделей, event-персонала, разнорабочих и административного персонала), агрегированных из Telegram-каналов, по анкете Пользователя; получение уведомлений о подходящих предложениях в режиме реального времени; переход к исходным объявлениям для связи с работодателем.",
+          "The Administration provides the User with access to the Service's paid functionality: matching of current castings and job openings (for actors and models, event staff, general laborers, and administrative staff), aggregated from Telegram channels, to the User's profile; real-time notifications of matching offers; and access to the original postings to contact the employer.",
         )}</p>
         <p>{t("Авторизация в Сервисе осуществляется исключительно через Telegram. Доступ к мини-приложению возможен только через официального Telegram-бота", "Authorization in the Service is carried out exclusively via Telegram. Access to the mini-app is only possible through the official Telegram bot")} <a href={BOT_URL}>@{BOT_USERNAME}</a>.</p>
 
@@ -252,18 +180,18 @@ export function PrivacyPage() {
     <LegalLayout title={t("Политика конфиденциальности", "Privacy Policy")}>
       <div className="legal">
         <div className="meta">
-          <strong>{t(OWNER, "Individual Entrepreneur Semyon Kirillovich Ryabov")}</strong><br />
+          <strong>{t(OWNER_RU, OWNER_EN)}</strong><br />
           {t("ИНН", "Tax ID (INN)")}: {INN} · {t("ОГРНИП", "OGRNIP")}: {OGRNIP}<br />
-          {t("Сайт", "Website")}: <a href={SITE_URL}>{SITE_URL}</a> · {t("Редакция от", "Revision dated")} {t(DATE, "June 17, 2026")}
+          {t("Сайт", "Website")}: <a href={SITE_URL}>{SITE_URL}</a> · {t("Редакция от", "Revision dated")} {t(DATE_RU, DATE_EN)}
         </div>
 
         <p>{t(
-          "Настоящая Политика конфиденциальности определяет порядок обработки персональных данных пользователей Сервиса «Model Promo Agency» в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».",
-          "This Privacy Policy defines the procedure for processing the personal data of users of the “Model Promo Agency” Service in accordance with Federal Law No. 152-FZ “On Personal Data.”",
+          "Настоящая Политика конфиденциальности определяет порядок обработки персональных данных пользователей Сервиса «ModelPro Agency» в соответствии с Федеральным законом № 152-ФЗ «О персональных данных».",
+          "This Privacy Policy defines the procedure for processing the personal data of users of the “ModelPro Agency” Service in accordance with Federal Law No. 152-FZ “On Personal Data.”",
         )}</p>
 
         <div className="section-title"><span className="section-num">1</span><h2>{t("Оператор персональных данных", "Personal Data Controller")}</h2></div>
-        <p>{t(OWNER, "Individual Entrepreneur Semyon Kirillovich Ryabov")}, {t("ИНН", "Tax ID (INN)")}: {INN}, {t("ОГРНИП", "OGRNIP")}: {OGRNIP}.</p>
+        <p>{t(OWNER_RU, OWNER_EN)}, {t("ИНН", "Tax ID (INN)")}: {INN}, {t("ОГРНИП", "OGRNIP")}: {OGRNIP}.</p>
         <p>{t("Контактный адрес", "Contact address")}: <a href={`mailto:${EMAIL}`}>{EMAIL}</a></p>
 
         <div className="section-title"><span className="section-num">2</span><h2>{t("Собираемые данные", "Data Collected")}</h2></div>
@@ -327,7 +255,13 @@ export function ContactsPage() {
   const { t } = useLang();
 
   return (
-    <LegalLayout title={t("Контакты", "Contacts")}>
+    <LegalLayout
+      title={t("Контакты и реквизиты", "Contacts & details")}
+      lead={t(
+        "Куда писать по работе бота, оплате и удалению данных, а также реквизиты исполнителя.",
+        "Where to write about the bot, payments and data deletion, plus the provider's registration details.",
+      )}
+    >
       <div className="legal">
         <div className="meta">
           {t(
@@ -336,32 +270,32 @@ export function ContactsPage() {
           )}
         </div>
 
-        <div className="section-title"><span className="section-num">1</span><h2>{t("Владелец сервиса", "Service Owner")}</h2></div>
-        <p>{t(OWNER, "Individual Entrepreneur Semyon Kirillovich Ryabov")}</p>
-        <ul>
-          <li><strong>{t("ИНН", "Tax ID (INN)")}:</strong> {INN}</li>
-          <li><strong>{t("ОГРНИП", "OGRNIP")}:</strong> {OGRNIP}</li>
-        </ul>
+        <div className="section-title"><span className="section-num">1</span><h2>{t("Способы связи", "Ways to Get in Touch")}</h2></div>
+        <h3>{t("Вопросы по работе бота", "Questions about the bot")}</h3>
+        <p>{t("Откройте бота", "Open the bot")} <a href={BOT_URL} target="_blank" rel="noopener noreferrer">@{BOT_USERNAME}</a>{t(
+          ", отправьте /menu и нажмите «Сообщить о проблеме». Опишите ситуацию одним сообщением — оно уйдёт администратору.",
+          ", send /menu and tap “Report a problem”. Describe the issue in one message — it goes straight to the admin.",
+        )}</p>
+        <h3>{t("Оплата, удаление данных, юридические вопросы", "Payments, data deletion, legal questions")}</h3>
+        <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a><br />
+        {t("Укажите в письме ваш Telegram-username — так мы быстрее найдём аккаунт.", "Include your Telegram username in the email so we can find your account faster.")}</p>
 
-        <div className="section-title"><span className="section-num">2</span><h2>{t("Способы связи", "Ways to Get in Touch")}</h2></div>
-        <p><strong>{t("Email", "Email")}:</strong> <a href={`mailto:${EMAIL}`}>{EMAIL}</a><br />
-        {t("Для вопросов по оплате, удалению аккаунта, жалоб и юридических обращений.", "For questions about payment, account deletion, complaints, and legal inquiries.")}</p>
-        <p><strong>{t("Telegram-бот", "Telegram bot")}:</strong> <a href={BOT_URL}>@{BOT_USERNAME}</a><br />
-        {t("Для вопросов по работе Сервиса и технической поддержки.", "For questions about the Service's operation and technical support.")}</p>
+        <div className="section-title"><span className="section-num">2</span><h2>{t("Реквизиты", "Registration Details")}</h2></div>
+        <table className="req">
+          <tbody>
+            <tr><th scope="row">{t("Исполнитель", "Provider")}</th><td>{t(OWNER_RU, OWNER_EN)}</td></tr>
+            <tr><th scope="row">{t("ИНН", "Tax ID (INN)")}</th><td>{INN}</td></tr>
+            <tr><th scope="row">{t("ОГРНИП", "OGRNIP")}</th><td>{OGRNIP}</td></tr>
+            <tr><th scope="row">{t("Сайт", "Website")}</th><td><a href={SITE_URL}>{SITE_URL.replace("https://", "")}</a></td></tr>
+            <tr><th scope="row">{t("Telegram-бот", "Telegram bot")}</th><td><a href={BOT_URL} target="_blank" rel="noopener noreferrer">@{BOT_USERNAME}</a></td></tr>
+            <tr><th scope="row">Email</th><td><a href={`mailto:${EMAIL}`}>{EMAIL}</a></td></tr>
+          </tbody>
+        </table>
 
-        <div className="section-title"><span className="section-num">3</span><h2>{t("Реквизиты", "Registration Details")}</h2></div>
+        <div className="section-title"><span className="section-num">3</span><h2>{t("Документы", "Documents")}</h2></div>
         <ul>
-          <li><strong>{t("Полное наименование", "Full legal name")}:</strong> {t(OWNER, "Individual Entrepreneur Semyon Kirillovich Ryabov")}</li>
-          <li><strong>{t("ИНН", "Tax ID (INN)")}:</strong> {INN}</li>
-          <li><strong>{t("ОГРНИП", "OGRNIP")}:</strong> {OGRNIP}</li>
-          <li><strong>{t("Сайт", "Website")}:</strong> <a href={SITE_URL}>{SITE_URL}</a></li>
-          <li><strong>{t("Email", "Email")}:</strong> <a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-        </ul>
-
-        <div className="section-title"><span className="section-num">4</span><h2>{t("Документы", "Documents")}</h2></div>
-        <ul>
-          <li><a href="/offer">{t("Публичная оферта", "Public Offer")}</a></li>
-          <li><a href="/privacy">{t("Политика конфиденциальности", "Privacy Policy")}</a></li>
+          <li><a href="/offer">{t("Публичная оферта", "Public Offer")}</a> — {t("условия подписки, оплаты и возврата", "subscription, payment and refund terms")}</li>
+          <li><a href="/privacy">{t("Политика конфиденциальности", "Privacy Policy")}</a> — {t("какие данные обрабатываются и как их удалить", "what data is processed and how to delete it")}</li>
         </ul>
       </div>
     </LegalLayout>

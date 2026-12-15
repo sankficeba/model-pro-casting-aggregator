@@ -200,7 +200,7 @@ def _build_trial_offer(lang: Lang) -> tuple[str, InlineKeyboardMarkup]:
     """Стартовый экран нового юзера: описание + кнопка «Активировать»."""
     days = settings.subscription_trial_days
     text = (
-        tge(E_HOME, "🏠") + " <b>Model Promo Agency</b>"
+        tge(E_HOME, "🏠") + " <b>ModelPro Agency</b>"
         + "\n<blockquote>"
         + t(
             lang,

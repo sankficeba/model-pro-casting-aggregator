@@ -1,852 +1,615 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import {
+  Ban,
+  Bookmark,
+  Check,
+  CopyX,
+  Inbox,
+  LifeBuoy,
+  Link2,
+  Megaphone,
+  Moon,
+  Plus,
+  Radio,
+  ScanText,
+  Send,
+  SlidersHorizontal,
+  UserCheck,
+} from "lucide-react";
 import { useLang } from "./i18n";
+import { BotButton, SiteShell } from "./site/SiteChrome";
+import {
+  BASE_MONTHLY_PRICE,
+  BOT_USERNAME,
+  EMAIL,
+  PLANS,
+  TRIAL_DAYS,
+} from "./site/business";
 
-const BOT_USERNAME = "ModelProAgency_bot";
-const APP_URL = `https://t.me/${BOT_USERNAME}/app`;
-const BOT_URL = `https://t.me/${BOT_USERNAME}`;
+type T = (ru: string, en: string) => string;
 
-const GOLD  = "#c9a96e";
-const BLACK = "#111111";
-const WHITE = "#ffffff";
-const CREAM = "#f4f2ee";
+const ICON = { size: 22, strokeWidth: 1.75, "aria-hidden": true } as const;
 
-const SERIF = "'Playfair Display', 'Cormorant Garamond', Georgia, serif";
-const SANS  = "'Inter', 'Segoe UI', Arial, sans-serif";
+// ── Hero ─────────────────────────────────────────────────────────────────────
 
-// Warm dark→gold gradient — same on hero text and accents everywhere
-const GRAD_TEXT = `linear-gradient(145deg, #1a1208 0%, #5c3a1e 45%, ${GOLD} 100%)`;
-const GRAD_WARM = `linear-gradient(135deg, #1a1208 0%, #6b3d1e 50%, ${GOLD} 100%)`;
-
-const P = {
-  h1:     "/photos/h1.jpg",
-  h2:     "/photos/h2.jpg",
-  h3:     "/photos/h3.jpg",
-  girl1:  "/photos/girl1.jpg",
-  girl2:  "/photos/girl2.jpg",
-  man1:   "/photos/man1.jpg",
-  man2:   "/photos/man2.jpg",
-  event1: "/photos/event1.jpg",
-  event2: "/photos/event2.jpg",
-  studio: "/photos/studio.jpg",
-  shoot1: "/photos/shoot1.jpg",
-  shoot2: "/photos/shoot2.jpg",
-};
-
-const CLIP_PHOTOS = [P.h1, P.h2, P.h3, P.studio, P.event1, P.shoot2];
-
-// ── Global styles ─────────────────────────────────────────────────────────────
-function useGlobalStyles() {
-  useEffect(() => {
-    const el = document.createElement("style");
-    el.textContent = `
-      *, *::before, *::after { box-sizing: border-box; margin: 0; }
-      html { scroll-behavior: smooth; }
-
-      @keyframes mq  { from { transform: translateX(0); } to { transform: translateX(-50%); } }
-      @keyframes mqR { from { transform: translateX(-50%); } to { transform: translateX(0); } }
-
-      @keyframes fadeUp {
-        from { opacity: 0; transform: translateY(36px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-      @keyframes blobPulse {
-        0%,100% { transform: scale(1)   rotate(0deg); }
-        50%      { transform: scale(1.08) rotate(3deg); }
-      }
-      @keyframes heroFade {
-        0%,28%  { opacity:1; }
-        33%,95% { opacity:0; }
-        100%    { opacity:1; }
-      }
-      @keyframes clipFadeOut {
-        from { opacity: 1; }
-        to   { opacity: 0; }
-      }
-      @keyframes menuSlideIn {
-        from { opacity: 0; transform: translateY(-12px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-
-      .lp-hamburger {
-        display:none; flex-direction:column; justify-content:center; gap:5px;
-        background:none; border:none; cursor:pointer; padding:8px;
-        position:relative; z-index:310;
-      }
-      .lp-hamburger span {
-        display:block; width:22px; height:1.5px; border-radius:2px;
-        transition:transform .3s ease, opacity .3s ease, background .3s ease;
-      }
-      .lp-hamburger.closed span { background:#111; }
-      .lp-hamburger.open   span { background:#fff; }
-      .lp-hamburger.open span:nth-child(1) { transform:translateY(6.5px) rotate(45deg); }
-      .lp-hamburger.open span:nth-child(2) { opacity:0; transform:scaleX(0); }
-      .lp-hamburger.open span:nth-child(3) { transform:translateY(-6.5px) rotate(-45deg); }
-
-      .mob-menu-link {
-        background:none; border:none; cursor:pointer; width:100%; text-align:center;
-        font-family:${SERIF}; font-weight:900; text-transform:uppercase;
-        font-size:clamp(34px,10vw,52px); letter-spacing:0.02em;
-        color:#fff; padding:22px 0;
-        border-bottom:1px solid rgba(255,255,255,.07);
-        transition:color .2s;
-      }
-      .mob-menu-link:hover { color:${GOLD}; }
-
-      .mq-track  { display:flex; width:max-content; animation: mq  30s linear infinite; }
-      .mq-trackR { display:flex; width:max-content; animation: mqR 26s linear infinite; }
-
-      .photo-card { position:relative; overflow:hidden; display:block; }
-      .photo-card img {
-        display:block; width:100%; height:100%; object-fit:cover;
-        filter:grayscale(35%) brightness(0.82);
-        transition: transform .7s cubic-bezier(.25,.46,.45,.94), filter .45s;
-      }
-      .photo-card:hover img { transform:scale(1.055); filter:grayscale(0%) brightness(0.78); }
-      .photo-card .ov {
-        position:absolute; bottom:0; left:0; right:0;
-        padding:48px 24px 24px;
-        background:linear-gradient(to top,rgba(0,0,0,.78) 0%,transparent 100%);
-      }
-      .photo-card .bar {
-        height:2px; background:${GOLD}; width:22px; margin-top:10px;
-        transition:width .32s;
-      }
-      .photo-card:hover .bar { width:50px; }
-
-      .reveal {
-        opacity:0; transform:translateY(32px);
-        transition:opacity .75s ease, transform .75s ease;
-      }
-      .reveal.vis { opacity:1; transform:none; }
-
-      a.pill {
-        display:inline-flex; align-items:center; gap:10px;
-        border:1.5px solid ${GOLD}; color:${BLACK};
-        padding:14px 36px; text-decoration:none; border-radius:100px;
-        font-size:11px; letter-spacing:2.5px; font-weight:600; text-transform:uppercase;
-        font-family:${SANS}; background:${GOLD};
-        transition:background .2s, color .2s, transform .15s;
-      }
-      a.pill:hover { background:transparent; color:${GOLD}; transform:translateY(-1px); }
-
-      a.pill-outline {
-        display:inline-flex; align-items:center; gap:10px;
-        border:1.5px solid rgba(255,255,255,.3); color:rgba(255,255,255,.75);
-        padding:14px 36px; text-decoration:none; border-radius:100px;
-        font-size:11px; letter-spacing:2.5px; font-weight:600; text-transform:uppercase;
-        font-family:${SANS}; background:transparent;
-        transition:border-color .2s, color .2s;
-      }
-      a.pill-outline:hover { border-color:${GOLD}; color:${GOLD}; }
-
-      a.pill-dark {
-        display:inline-flex; align-items:center; gap:10px;
-        border:1.5px solid rgba(0,0,0,.2); color:rgba(0,0,0,.6);
-        padding:14px 36px; text-decoration:none; border-radius:100px;
-        font-size:11px; letter-spacing:2.5px; font-weight:600; text-transform:uppercase;
-        font-family:${SANS}; background:transparent;
-        transition:border-color .2s, color .2s;
-      }
-      a.pill-dark:hover { border-color:${GOLD}; color:${GOLD}; }
-
-      .nav-btn {
-        background:none; border:none; cursor:pointer; padding:0;
-        font-size:11px; letter-spacing:2px; text-transform:uppercase; font-weight:500;
-        font-family:${SANS}; color:rgba(0,0,0,.5);
-        transition:color .2s;
-      }
-      .nav-btn:hover { color:${BLACK}; }
-
-      /* ── Responsive layout ───────────────────────────────────────────────── */
-      .lp-nav-links { display:flex; gap:32px; align-items:center; }
-      .lp-grid-3col { display:grid; grid-template-columns:1.2fr 1fr 1fr; gap:6px; }
-      .lp-split     { display:grid; grid-template-columns:55% 45%; }
-      .lp-split-r   { display:grid; grid-template-columns:45% 55%; }
-      .lp-grid-4col { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; }
-      .lp-how-grid  { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
-      .lp-feat-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 80px; }
-      .lp-foot-grid { display:grid; grid-template-columns:200px 1fr 1fr 1fr; gap:48px; margin-bottom:56px; }
-
-      @media(max-width:768px){
-        .lp-nav { padding:0 20px !important; }
-        .lp-nav-links { display:none; }
-        .lp-hamburger { display:flex; }
-
-        .lp-section-pad   { padding:48px 20px !important; }
-        .lp-section-pad-t { padding:48px 20px 0 !important; }
-
-        .lp-grid-3col { grid-template-columns:1fr !important; }
-        .lp-grid-3col > a:first-child { grid-row:auto !important; aspect-ratio:16/9 !important; }
-
-        .lp-split   { grid-template-columns:1fr !important; }
-        .lp-split-r { grid-template-columns:1fr !important; }
-        .lp-split .photo-card,
-        .lp-split-r .photo-card { min-height:260px !important; }
-        .lp-split-r .photo-card { order:-1; }
-        .lp-split > div   { padding:40px 24px !important; }
-        .lp-split-r > div { padding:40px 24px !important; }
-
-        .lp-grid-4col { grid-template-columns:repeat(2,1fr) !important; }
-
-        .lp-how-grid { grid-template-columns:1fr 1fr !important; }
-        .lp-how-grid > div {
-          border-right:none !important;
-          border-bottom:1px solid rgba(255,255,255,.05);
-          padding:28px 20px !important;
-        }
-
-        .lp-feat-grid { grid-template-columns:1fr !important; gap:0 !important; }
-
-        .lp-foot-grid { grid-template-columns:1fr 1fr !important; gap:24px !important; }
-
-        .lp-hero-sub { flex-direction:column !important; align-items:flex-start !important; }
-        .lp-hero-sub-right { display:none; }
-      }
-    `;
-    document.head.appendChild(el);
-    return () => { document.head.removeChild(el); };
-  }, []);
-}
-
-// ── Scroll Y ─────────────────────────────────────────────────────────────────
-function useScrollY() {
-  const [y, setY] = useState(0);
-  useEffect(() => {
-    const fn = () => setY(window.scrollY);
-    window.addEventListener("scroll", fn, { passive: true });
-    return () => window.removeEventListener("scroll", fn);
-  }, []);
-  return y;
-}
-
-// ── Scroll reveal ─────────────────────────────────────────────────────────────
-function useReveal() {
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      const obs = new IntersectionObserver(
-        (e) => e.forEach((x) => { if (x.isIntersecting) x.target.classList.add("vis"); }),
-        { threshold: 0.1 }
-      );
-      document.querySelectorAll(".reveal").forEach((el) => obs.observe(el));
-      return () => obs.disconnect();
-    }, 150);
-    return () => clearTimeout(timer);
-  }, []);
-}
-
-function scrollTo(id: string) {
-  document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
-}
-
-// ── Marquee (single track) ────────────────────────────────────────────────────
-function MqTrack({ items, size, color, reverse, italic }: {
-  items: string[]; size: number; color: string; reverse?: boolean; italic?: boolean;
-}) {
-  const text = items.join("   ·   ");
-  const chunk = (
-    <span style={{
-      fontSize: size, fontWeight: 800, fontFamily: SERIF,
-      fontStyle: italic ? "italic" : "normal",
-      color, whiteSpace: "nowrap", paddingRight: 60,
-      letterSpacing: 1, textTransform: "uppercase", lineHeight: 1.2,
-      userSelect: "none",
-    }}>
-      {text}
-    </span>
-  );
+function NotificationDemo({ t }: { t: T }) {
   return (
-    <div className={reverse ? "mq-trackR" : "mq-track"}>
-      {chunk}{chunk}{chunk}{chunk}
-    </div>
-  );
-}
-
-// ── Label ─────────────────────────────────────────────────────────────────────
-function Lbl({ children, light }: { children: React.ReactNode; light?: boolean }) {
-  return (
-    <div style={{
-      fontSize: 10, letterSpacing: 5, textTransform: "uppercase",
-      color: light ? "rgba(255,255,255,.32)" : "rgba(0,0,0,.32)",
-      fontFamily: SANS, marginBottom: 18,
-    }}>
-      — {children}
-    </div>
-  );
-}
-
-// ── Footer link ───────────────────────────────────────────────────────────────
-function FLink({ href, children }: { href: string; children: React.ReactNode }) {
-  return (
-    <div style={{ marginBottom: 13 }}>
-      <a href={href} target="_blank" rel="noopener noreferrer"
-        style={{ fontSize: 13, color: "rgba(255,255,255,.38)", textDecoration: "none", fontFamily: SANS, transition: "color .2s" }}
-        onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.color = GOLD; }}
-        onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,.38)"; }}>
-        {children}
-      </a>
-    </div>
-  );
-}
-
-// ── Clip-text cycling photos ──────────────────────────────────────────────────
-function ClipText() {
-  const { t } = useLang();
-  const [cur, setCur] = useState(0);
-  const [prev, setPrev] = useState<number | null>(null);
-
-  useEffect(() => {
-    const id = setInterval(() => {
-      setCur((i) => {
-        const next = (i + 1) % CLIP_PHOTOS.length;
-        setPrev(i);
-        return next;
-      });
-    }, 3600);
-    return () => clearInterval(id);
-  }, []);
-
-  const base: React.CSSProperties = {
-    fontFamily: SERIF, fontWeight: 900,
-    fontSize: "clamp(80px, 17vw, 240px)",
-    lineHeight: 0.84, textTransform: "uppercase",
-    letterSpacing: "-0.02em", margin: 0,
-    padding: "60px 5vw 68px",
-    backgroundSize: "cover", backgroundPosition: "center 30%",
-    WebkitBackgroundClip: "text", backgroundClip: "text",
-    WebkitTextFillColor: "transparent", color: "transparent",
-    userSelect: "none", position: "absolute", inset: 0,
-  };
-  const TEXT = (<>Model<br />Pro<br /><em style={{ fontStyle: "italic", fontWeight: 400 }}>Agency</em></>);
-
-  return (
-    <section style={{ background: WHITE, position: "relative", overflow: "hidden" }}>
-      <div style={{ position: "relative" }}>
-        <h1 style={{ ...base, position: "relative", visibility: "hidden" }}>{TEXT}</h1>
-        {/* cur — bottom layer, always visible */}
-        <h2 aria-hidden style={{ ...base, backgroundImage: `url(${CLIP_PHOTOS[cur]})` }}>{TEXT}</h2>
-        {/* prev — top layer, fades out revealing cur beneath */}
-        {prev !== null && (
-          <h2 aria-hidden
-            style={{ ...base, backgroundImage: `url(${CLIP_PHOTOS[prev]})`, animation: "clipFadeOut 0.85s ease forwards" }}
-            onAnimationEnd={() => setPrev(null)}
-          >{TEXT}</h2>
-        )}
-        {/* Dots */}
-        <div style={{ position: "absolute", bottom: 24, left: "5vw", display: "flex", gap: 6 }}>
-          {CLIP_PHOTOS.map((_, i) => (
-            <div key={i} onClick={() => setCur(i)} style={{
-              width: i === cur ? 22 : 6, height: 6, borderRadius: 3,
-              background: i === cur ? GOLD : "rgba(0,0,0,.15)",
-              transition: "all .3s", cursor: "pointer",
-            }} />
-          ))}
+    <figure className="s-demo">
+      <div className="s-demo__chat" aria-hidden="true">
+        <div className="s-demo__bot">
+          <div className="s-demo__ava">MP</div>
+          <div>
+            <div className="s-demo__name">ModelPro Agency</div>
+            <div className="s-demo__status">{t("бот", "bot")}</div>
+          </div>
+        </div>
+        <div className="s-demo__msg">
+          <p><b>🎬 {t("Подходящая вакансия — Творческие позиции", "Matching posting — Creative positions")}</b></p>
+          <p>🗓 <b>{t("Дата", "Date")}:</b> {t("20 декабря", "December 20")}</p>
+          <p>
+            {t("Тип проекта: Реклама | Город: Москва", "Project type: Advertising | City: Moscow")}<br />
+            <b>{t("Подходящие роли (1):", "Matching roles (1):")}</b><br />
+            • <b>{t("Девушка для рекламы кофейни", "Woman for a coffee shop ad")}</b> — 20–28, {t("ж", "f")}, 15000 ₽ · {t("рост 165–175 см", "height 165–175 cm")}
+          </p>
+          <p>{t("Съёмка в студии, одна смена. Нужны фото без макияжа.", "Studio shoot, one shift. Photos without makeup required.")}</p>
+          <p><span className="s-demo__link">{t("Открыть сообщение", "Open post")}</span></p>
+        </div>
+        <div className="s-demo__btns">
+          <span>🔗 {t("Оригинал", "Original")}</span>
+          <span>🗑 {t("Удалить", "Delete")}</span>
+          <span className="wide">📎 {t("Добавить в избранное", "Add to favorites")}</span>
         </div>
       </div>
+      <figcaption className="s-demo__cap">
+        {t(
+          "Так выглядит уведомление в боте. Вакансия условная, формат — настоящий.",
+          "This is what a notification looks like. The posting is made up; the format is real.",
+        )}
+      </figcaption>
+    </figure>
+  );
+}
 
-      {/* CTA strip */}
-      <div style={{
-        padding: "24px 5vw",
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        borderTop: "1px solid rgba(0,0,0,.07)",
-        flexWrap: "wrap", gap: 16,
-      }}>
-        <p style={{ fontSize: 13, color: "rgba(0,0,0,.38)", fontFamily: SANS, letterSpacing: 0.3, margin: 0 }}>
-          {t("Агрегатор кастингов из 200+ Telegram-каналов — для моделей, актёров и event-персонала", "An aggregator of castings from 200+ Telegram channels — for models, actors and event staff")}
-        </p>
-        <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill" style={{ padding: "12px 28px", flexShrink: 0 }}>
-          <TgIcon /> {t("Открыть бота", "Open the bot")}
-        </a>
+function Hero({ t, heroEndRef }: { t: T; heroEndRef: React.RefObject<HTMLDivElement> }) {
+  return (
+    <section className="s-hero" aria-labelledby="hero-title">
+      <div className="s-container">
+        <div className="s-hero__grid">
+          <div className="s-hero__text">
+            <span className="s-eyebrow">{t("Telegram-бот для поиска кастингов и подработок", "A Telegram bot for finding castings and gigs")}</span>
+            <h1 id="hero-title" className="s-h1">
+              {t("Кастинги и подработки, которые подходят именно вам", "Castings and gigs that actually fit you")}
+            </h1>
+            <p className="s-lead">
+              {t(
+                "ModelPro Agency читает Telegram-каналы с кастингами и вакансиями, разбирает каждое объявление и присылает вам только те, что совпадают с анкетой: по городу, полу, возрасту, росту, внешности и ставке.",
+                "ModelPro Agency reads Telegram channels with castings and job posts, parses every listing and sends you only the ones that match your profile: city, gender, age, height, look and rate.",
+              )}
+            </p>
+            <div className="s-hero__actions">
+              <BotButton label={t("Открыть бота в Telegram", "Open the bot in Telegram")} />
+              <a href="#how" className="s-btn s-btn--ghost">{t("Как это работает", "How it works")}</a>
+            </div>
+            <p className="s-hero__note">
+              {t(
+                `${TRIAL_DAYS} дней полного доступа бесплатно, карта не нужна. Дальше — от ${BASE_MONTHLY_PRICE} ₽ в месяц.`,
+                `${TRIAL_DAYS} days of full access for free, no card required. Then from ${BASE_MONTHLY_PRICE} ₽ per month.`,
+              )}
+            </p>
+          </div>
+          <NotificationDemo t={t} />
+        </div>
+
+        <dl className="s-facts">
+          <div>
+            <dt>{t("4 направления", "4 categories")}</dt>
+            <dd>{t("актёры и модели, event, разнорабочие, администрирование", "actors & models, events, general labor, administration")}</dd>
+          </div>
+          <div>
+            <dt>{t(`${TRIAL_DAYS} дней`, `${TRIAL_DAYS} days`)}</dt>
+            <dd>{t("бесплатного полного доступа для новых пользователей", "of free full access for new users")}</dd>
+          </div>
+          <div>
+            <dt>{t(`от ${BASE_MONTHLY_PRICE} ₽`, `from ${BASE_MONTHLY_PRICE} ₽`)}</dt>
+            <dd>{t("в месяц, оплата картой или через СБП", "per month, pay by card or SBP")}</dd>
+          </div>
+          <div>
+            <dt>{t("Без автосписаний", "No auto-charges")}</dt>
+            <dd>{t("подписка не продлевается сама", "the subscription never renews by itself")}</dd>
+          </div>
+        </dl>
+        <div ref={heroEndRef} />
       </div>
     </section>
   );
 }
 
-// ═══════════════════════════════════════════════════════════════════════════════
-export function LandingPage() {
-  const { t, lang, setLang } = useLang();
-  useGlobalStyles();
-  useReveal();
-  const scrollY = useScrollY();
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [vpnToast, setVpnToast] = useState(false);
+// ── About ────────────────────────────────────────────────────────────────────
 
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [menuOpen]);
-
-  useEffect(() => {
-    const handler = (e: MouseEvent) => {
-      const a = (e.target as Element).closest("a");
-      if (a?.href?.includes("t.me")) {
-        setVpnToast(true);
-        setTimeout(() => setVpnToast(false), 5000);
-      }
-    };
-    document.addEventListener("click", handler);
-    return () => document.removeEventListener("click", handler);
-  }, []);
-
+function About({ t }: { t: T }) {
+  const steps = [
+    { icon: <Radio {...ICON} />, b: t("Сбор", "Collection"), s: t("Бот круглосуточно читает Telegram-каналы с кастингами и подработками, в том числе закрытые.", "The bot reads Telegram channels with castings and gigs around the clock, including private ones.") },
+    { icon: <ScanText {...ICON} />, b: t("Разбор", "Parsing"), s: t("Нейросеть выделяет из текста направление, город, роли, пол, возраст, рост, ставку и дату.", "A neural network extracts the category, city, roles, gender, age, height, rate and date.") },
+    { icon: <CopyX {...ICON} />, b: t("Без дублей", "No duplicates"), s: t("Одно и то же объявление из разных каналов приходит один раз.", "The same posting from several channels reaches you once.") },
+    { icon: <UserCheck {...ICON} />, b: t("Сравнение с анкетой", "Profile match"), s: t("Если требование в объявлении не указано, оно не мешает подбору.", "Requirements that a posting doesn't mention never filter it out.") },
+    { icon: <Send {...ICON} />, b: t("Уведомление", "Notification"), s: t("Вы получаете карточку с подходящими ролями и ссылкой на исходный пост.", "You get a card with the matching roles and a link to the original post.") },
+  ];
   return (
-    <div style={{ background: WHITE, fontFamily: SANS, color: BLACK, overflowX: "hidden" }}>
-
-      {vpnToast && (
-        <div style={{
-          position: "fixed", bottom: 28, left: "50%", transform: "translateX(-50%)",
-          zIndex: 9999, background: "#1a1208", color: WHITE,
-          padding: "13px 22px", borderRadius: 14, fontSize: 14, fontFamily: SANS,
-          boxShadow: "0 6px 32px rgba(0,0,0,.45)", display: "flex",
-          alignItems: "center", gap: 10, whiteSpace: "nowrap",
-          maxWidth: "calc(100vw - 48px)", animation: "fadeUp .25s ease",
-        }}>
-          <span style={{ fontSize: 18 }}>🔒</span>
-          <span>{t("Если Telegram не открылся — включите VPN", "If Telegram didn't open — turn on a VPN")}</span>
-        </div>
-      )}
-
-      {/* ══ NAV — minimal, always white ══════════════════════════════════════ */}
-      <nav className="lp-nav" style={{
-        position: "fixed", top: 0, left: 0, right: 0, zIndex: 300,
-        height: 64,
-        background: menuOpen ? BLACK : (scrollY > 60 ? "rgba(255,255,255,.97)" : WHITE),
-        borderBottom: menuOpen ? "none" : "1px solid rgba(0,0,0,.07)",
-        display: "flex", alignItems: "center", justifyContent: "space-between",
-        padding: "0 48px",
-        transition: "background .3s, box-shadow .3s",
-        boxShadow: (!menuOpen && scrollY > 60) ? "0 2px 20px rgba(0,0,0,.06)" : "none",
-      }}>
-        <div onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); setMenuOpen(false); }}
-          style={{ cursor: "pointer", display: "flex", alignItems: "center", gap: 10 }}>
-          <span style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 18, letterSpacing: 1, color: menuOpen ? WHITE : BLACK }}>MP</span>
-          <span style={{ fontSize: 10, letterSpacing: 3, color: GOLD, fontWeight: 600, textTransform: "uppercase" }}>Agency</span>
-        </div>
-        <div className="lp-nav-links">
-          {[{ l: t("Кастинги", "Castings"), id: "castings" }, { l: t("Категории", "Categories"), id: "categories" }, { l: t("Как работает", "How it works"), id: "how" }].map(({ l, id }) => (
-            <button key={id} className="nav-btn" onClick={() => scrollTo(id)}>{l}</button>
-          ))}
-          <button onClick={() => setLang(lang === "ru" ? "en" : "ru")} className="nav-btn" style={{ fontWeight: 600 }}>
-            {lang === "ru" ? "EN" : "RU"}
-          </button>
-          <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill" style={{ padding: "10px 24px" }}>
-            <TgIcon /> {t("Открыть бота", "Open the bot")}
-          </a>
-        </div>
-        <button
-          className={`lp-hamburger ${menuOpen ? "open" : "closed"}`}
-          onClick={() => setMenuOpen(o => !o)}
-          aria-label={menuOpen ? t("Закрыть меню", "Close menu") : t("Открыть меню", "Open menu")}
-          aria-expanded={menuOpen}
-        >
-          <span /><span /><span />
-        </button>
-      </nav>
-
-      {/* ══ MOBILE MENU OVERLAY ═══════════════════════════════════════════════ */}
-      {menuOpen && (
-        <div style={{
-          position: "fixed", inset: 0, zIndex: 250,
-          background: BLACK,
-          display: "flex", flexDirection: "column",
-          alignItems: "center", justifyContent: "center",
-          animation: "menuSlideIn 0.32s ease forwards",
-          paddingTop: 64,
-        }}>
-          <div style={{ width: "100%", maxWidth: 420, padding: "0 32px" }}>
-            {[
-              { l: t("Кастинги", "Castings"),         id: "castings" },
-              { l: t("Категории", "Categories"),      id: "categories" },
-              { l: t("Как работает", "How it works"), id: "how" },
-            ].map(({ l, id }) => (
-              <button key={id} className="mob-menu-link" onClick={() => { scrollTo(id); setMenuOpen(false); }}>
-                {l}
-              </button>
-            ))}
-            <div style={{ marginTop: 32, display: "flex", justifyContent: "center" }}>
-              <button
-                onClick={() => setLang(lang === "ru" ? "en" : "ru")}
-                style={{
-                  background: "none", border: "1px solid rgba(255,255,255,.3)", borderRadius: 100,
-                  color: WHITE, padding: "8px 20px", fontSize: 12, letterSpacing: 2,
-                  textTransform: "uppercase", fontWeight: 600, fontFamily: SANS, cursor: "pointer",
-                }}
-              >
-                {lang === "ru" ? "EN" : "RU"}
-              </button>
-            </div>
-            <div style={{ marginTop: 24, display: "flex", justifyContent: "center" }}>
-              <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill"
-                onClick={() => setMenuOpen(false)}>
-                <TgIcon /> {t("Открыть бота", "Open the bot")}
-              </a>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ══ CLIP-TEXT — фото сквозь буквы, самый первый блок ══════════════ */}
-      <div style={{ paddingTop: 64 }}>
-        <ClipText />
-      </div>
-
-      {/* ══ DIAGONAL MARQUEES — перекрещивающиеся как aroundbrand ═════════════ */}
-      <div style={{ position: "relative", height: 220, margin: "0", overflow: "hidden" }}>
-        {/* Strip 1 — GOLD, tilted -3° */}
-        <div style={{
-          position: "absolute", left: "-5%", right: "-5%", top: 46,
-          transform: "rotate(-2.8deg)", background: GOLD,
-          padding: "16px 0", overflow: "hidden", zIndex: 2,
-        }}>
-          <MqTrack items={[t("Кастинги", "Castings"), t("Актёры и Модели", "Actors & Models"), "Event", t("Хелперы", "Helpers"), t("Реклама", "Ads")]} size={28} color={BLACK} />
-        </div>
-        {/* Strip 2 — BLACK, tilted +3° */}
-        <div style={{
-          position: "absolute", left: "-5%", right: "-5%", top: 120,
-          transform: "rotate(2.8deg)", background: BLACK,
-          padding: "16px 0", overflow: "hidden", zIndex: 1,
-        }}>
-          <MqTrack items={["Telegram", "Mini App", "Model Pro", "Agency", "Casting"]} size={28} color={WHITE} reverse italic />
-        </div>
-      </div>
-
-      {/* ══ EDITORIAL PHOTO GRID ════════════════════════════════════════════ */}
-      <section id="castings" className="lp-section-pad-t" style={{ padding: "80px 48px 0" }}>
-        <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 36 }}>
-          <div>
-            <Lbl>{t("Последние публикации", "Latest listings")}</Lbl>
-            <h2 style={{ fontFamily: SERIF, fontWeight: 900, fontSize: "clamp(28px, 4vw, 52px)", lineHeight: 1 }}>
-              {t("Кастинги", "Castings")}<br /><em style={{ fontWeight: 400, color: "rgba(0,0,0,.4)", fontSize: "0.75em" }}>{t("сегодня", "today")}</em>
-            </h2>
-          </div>
-          <a href={APP_URL} target="_blank" rel="noopener noreferrer"
-            style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: GOLD, textDecoration: "none", borderBottom: `1px solid ${GOLD}`, paddingBottom: 3, fontFamily: SANS }}>
-            {t("Смотреть все →", "See all →")}
-          </a>
-        </div>
-
-        <div className="reveal lp-grid-3col">
-          <a href={APP_URL} target="_blank" rel="noopener noreferrer"
-            className="photo-card" style={{ gridRow: "1 / 3", aspectRatio: "3/4", textDecoration: "none" }}>
-            <img src={P.girl1} alt={t("Актрисы", "Actresses")} />
-            <div className="ov">
-              <div style={{ fontFamily: SERIF, fontSize: 20, fontWeight: 700, color: WHITE, textTransform: "uppercase", letterSpacing: 1 }}>{t("Актрисы и модели", "Actresses & models")}</div>
-              <div style={{ fontSize: 11, color: "rgba(255,255,255,.5)", letterSpacing: 1, marginTop: 4 }}>{t("Кино · Реклама · Съёмки", "Film · Ads · Photoshoots")}</div>
-              <div className="bar" />
-            </div>
-          </a>
-          {[
-            { src: P.shoot2, t: t("Реклама", "Ads"),   s: t("Москва", "Moscow") },
-            { src: P.event1, t: "Event",               s: t("Хостес · Промо", "Hostess · Promo") },
-            { src: P.man1,   t: t("Мужское", "Menswear"), s: "Fashion" },
-            { src: P.shoot1, t: t("Съёмки", "Shoots"), s: t("Студия", "Studio") },
-          ].map(({ src, t: label, s }) => (
-            <a key={label} href={APP_URL} target="_blank" rel="noopener noreferrer"
-              className="photo-card" style={{ textDecoration: "none", aspectRatio: "4/3" }}>
-              <img src={src} alt={label} />
-              <div className="ov">
-                <div style={{ fontFamily: SERIF, fontSize: 15, fontWeight: 700, color: WHITE, textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
-                <div style={{ fontSize: 10, color: "rgba(255,255,255,.45)", letterSpacing: 1, marginTop: 2 }}>{s}</div>
-                <div className="bar" />
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* ══ SPLIT: СТАТЬ УЧАСТНИКОМ ══════════════════════════════════════════ */}
-      <section className="lp-split" style={{ marginTop: 6 }}>
-        <a href={APP_URL} target="_blank" rel="noopener noreferrer"
-          className="photo-card" style={{ minHeight: 580, textDecoration: "none" }}>
-          <img src={P.studio} alt={t("Студия", "Studio")} style={{ height: "100%" }} />
-        </a>
-        <div style={{ background: CREAM, padding: "72px 64px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          <div className="reveal">
-            <Lbl>Telegram Mini App</Lbl>
-            <h2 style={{ fontFamily: SERIF, fontWeight: 900, fontSize: "clamp(28px, 3vw, 46px)", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 24 }}>
-              {t("Стать", "Become")}<br />{t("участником", "a member")}
-            </h2>
-            <p style={{ fontSize: 15, lineHeight: 1.85, color: "#555", marginBottom: 32, maxWidth: 360, fontFamily: SANS }}>
+    <section id="about" className="s-section" aria-labelledby="about-title">
+      <div className="s-container s-split">
+        <div>
+          <span className="s-eyebrow">{t("О сервисе", "About")}</span>
+          <h2 id="about-title" className="s-h2">{t("Что такое ModelPro Agency и какую задачу он решает", "What ModelPro Agency is and what problem it solves")}</h2>
+          <div className="s-prose" style={{ marginTop: 20 }}>
+            <p>
               {t(
-                "Заполни анкету в Mini App — укажи категорию, параметры и город. Бот начнёт присылать только подходящие кастинги из 200+ каналов.",
-                "Fill out your profile in the Mini App — pick a category, parameters and city. The bot will start sending only castings that match, from 200+ channels."
+                "Кастинги и подработки публикуются в десятках Telegram-каналов — без единого формата и без фильтра по городу, возрасту или типажу. Одно объявление пересылают сразу в несколько каналов, а подходящие предложения теряются среди неподходящих.",
+                "Castings and gigs are posted across dozens of Telegram channels — with no common format and no filtering by city, age or look. A single posting is forwarded to several channels at once, and the right offers get lost among the wrong ones.",
               )}
             </p>
-            <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill">
-              <TgIcon /> {t("Заполнить анкету", "Fill out profile")}
-            </a>
-            <div style={{ marginTop: 36, display: "flex", flexDirection: "column", gap: 14 }}>
-              {[
-                t("Актёры и модели", "Actors & models"),
-                t("Event-персонал", "Event staff"),
-                t("Хелперы и разнорабочие", "Helpers & laborers"),
-                t("Административный персонал", "Administrative staff"),
-              ].map((item) => (
-                <div key={item} style={{ display: "flex", alignItems: "center", gap: 12, fontFamily: SANS }}>
-                  <div style={{ width: 18, height: 1, background: GOLD, flexShrink: 0 }} />
-                  <span style={{ fontSize: 13, color: "#444" }}>{item}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ══ SECOND DIAGONAL MARQUEE STRIP ════════════════════════════════════ */}
-      <div style={{ position: "relative", height: 100, overflow: "hidden" }}>
-        <div style={{
-          position: "absolute", left: "-5%", right: "-5%", top: 16,
-          transform: "rotate(-1.5deg)", background: "#1a1208",
-          padding: "14px 0", overflow: "hidden",
-        }}>
-          <MqTrack items={[t("Стать участником", "Become a member"), t("Получать кастинги", "Get castings"), t("Подать анкету", "Submit profile"), "Model Pro Agency"]} size={22} color={GOLD} italic />
-        </div>
-      </div>
-
-      {/* ══ SPLIT reverse: умный агрегатор ═══════════════════════════════════ */}
-      <section className="lp-split-r">
-        <div style={{ background: WHITE, padding: "72px 64px", display: "flex", flexDirection: "column", justifyContent: "center" }}>
-          <div className="reveal">
-            <Lbl>{t("Технологии", "Technology")}</Lbl>
-            <h2 style={{ fontFamily: SERIF, fontWeight: 900, fontSize: "clamp(28px, 3vw, 46px)", lineHeight: 1.05, textTransform: "uppercase", marginBottom: 24 }}>
-              {t("Умный", "Smart")}<br />{t("агрегатор", "aggregator")}
-            </h2>
-            <p style={{ fontSize: 15, lineHeight: 1.85, color: "#555", marginBottom: 32, maxWidth: 360, fontFamily: SANS }}>
+            <p>
               {t(
-                "ИИ анализирует каждое объявление, сравнивает с твоей анкетой и присылает уведомление раньше всех — только то, что подходит.",
-                "AI analyzes every listing, compares it against your profile, and notifies you before anyone else — only what actually fits."
+                "ModelPro Agency берёт эту рутину на себя: следит за каналами, разбирает объявления и сравнивает их с вашей анкетой. Подходящее приходит в бот, неподходящее до вас не доходит.",
+                "ModelPro Agency takes this routine off your hands: it watches the channels, parses the postings and compares them with your profile. What fits reaches the bot; what doesn't never reaches you.",
               )}
             </p>
-            <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill-dark">
-              {t("Попробовать →", "Try it →")}
-            </a>
           </div>
-        </div>
-        <a href={APP_URL} target="_blank" rel="noopener noreferrer"
-          className="photo-card" style={{ minHeight: 500, textDecoration: "none" }}>
-          <img src={P.girl2} alt={t("Модель", "Model")} style={{ height: "100%" }} />
-        </a>
-      </section>
-
-      {/* ══ CATEGORIES ═══════════════════════════════════════════════════════ */}
-      <section id="categories" className="lp-section-pad-t" style={{ padding: "80px 48px 0" }}>
-        <div className="reveal" style={{ textAlign: "center", marginBottom: 48 }}>
-          <Lbl>{t("Для кого", "Who it's for")}</Lbl>
-          <h2 style={{ fontFamily: SERIF, fontWeight: 900, fontSize: "clamp(28px, 4vw, 52px)", lineHeight: 1 }}>{t("Категории", "Categories")}</h2>
-        </div>
-        <div className="reveal lp-grid-4col">
-          {[
-            { src: P.girl1,  t: t("Актрисы и модели", "Actresses & models"), s: t("Кино · Реклама · Съёмки", "Film · Ads · Photoshoots") },
-            { src: P.man2,   t: t("Актёры и модели", "Actors & models"),     s: t("Мужское направление", "Menswear direction") },
-            { src: P.event2, t: t("Event-персонал", "Event staff"),         s: t("Хостес · Промо · Event", "Hostess · Promo · Events") },
-            { src: P.girl2,  t: t("Разнорабочие", "General labor"),         s: t("Хелперы · Клининг", "Helpers · Cleaning") },
-          ].map(({ src, t: label, s }) => (
-            <a key={label} href={APP_URL} target="_blank" rel="noopener noreferrer"
-              className="photo-card" style={{ textDecoration: "none", aspectRatio: "2/3" }}>
-              <img src={src} alt={label} />
-              <div className="ov">
-                <div style={{ fontFamily: SERIF, fontSize: 17, fontWeight: 700, color: WHITE, textTransform: "uppercase", letterSpacing: 1 }}>{label}</div>
-                <div style={{ fontSize: 10, color: "rgba(255,255,255,.45)", letterSpacing: 1, marginTop: 4 }}>{s}</div>
-                <div className="bar" />
-              </div>
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* ══ HOW IT WORKS — dark ══════════════════════════════════════════════ */}
-      <section id="how" className="lp-section-pad" style={{ background: "#111", padding: "88px 48px", marginTop: 0 }}>
-        <div style={{ maxWidth: 1140, margin: "0 auto" }}>
-          <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 64, flexWrap: "wrap", gap: 24 }}>
-            <div>
-              <Lbl light>{t("Инструкция", "Instructions")}</Lbl>
-              <h2 style={{
-                fontFamily: SERIF, fontWeight: 900, fontSize: "clamp(32px, 4.5vw, 60px)",
-                textTransform: "uppercase", color: WHITE, lineHeight: 1,
-              }}>
-                {t("Как это", "How it")}<br /><em style={{ fontWeight: 400, background: GRAD_TEXT, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text" }}>{t("работает", "works")}</em>
-              </h2>
-            </div>
-            <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill">
-              <TgIcon /> {t("Начать сейчас", "Start now")}
-            </a>
-          </div>
-          <div className="reveal lp-how-grid">
-            {[
-              { n: "01", t: t("Открой бота", "Open the bot"),      d: t("Найди @ModelProAgency_bot в Telegram и запусти командой /start.", "Find @ModelProAgency_bot on Telegram and launch it with the /start command.") },
-              { n: "02", t: t("Заполни анкету", "Fill out profile"), d: t("В Mini App укажи категорию, параметры, город. Занимает 2 минуты.", "In the Mini App, specify your category, parameters and city. Takes 2 minutes.") },
-              { n: "03", t: t("Получай кастинги", "Get castings"),  d: t("Бот мониторит 200+ каналов и присылает только подходящие предложения.", "The bot monitors 200+ channels and sends only offers that match you.") },
-              { n: "04", t: t("Отправь отклик", "Send a reply"),    d: t("Кнопка «Сгенерировать» готовит текст по твоей анкете — копируй и отправляй.", "The “Generate” button drafts a reply from your profile — copy it and send.") },
-            ].map(({ n, t: label, d }, i, arr) => (
-              <div key={n} style={{
-                padding: "40px 32px",
-                background: "rgba(255,255,255,.025)",
-                borderRight: i < arr.length - 1 ? "1px solid rgba(255,255,255,.05)" : "none",
-              }}>
-                <div style={{
-                  fontFamily: SERIF, fontSize: 52, fontWeight: 900, lineHeight: 1, marginBottom: 24,
-                  background: GRAD_TEXT, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
-                }}>{n}</div>
-                <div style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", fontWeight: 700, color: WHITE, marginBottom: 14, fontFamily: SANS }}>{label}</div>
-                <div style={{ fontSize: 13, lineHeight: 1.8, color: "rgba(255,255,255,.4)", fontFamily: SANS }}>{d}</div>
-              </div>
+          <ol className="s-pipeline" aria-label={t("Что происходит с каждым объявлением", "What happens to each posting")}>
+            {steps.map((x) => (
+              <li key={x.b}>
+                <span className="s-pipeline__icon">{x.icon}</span>
+                <div><b>{x.b}</b><span>{x.s}</span></div>
+              </li>
             ))}
-          </div>
+          </ol>
         </div>
-      </section>
-
-      {/* ══ FEATURES — numbered, dark ════════════════════════════════════════ */}
-      <section className="lp-section-pad" style={{ background: "#0d0d0d", padding: "80px 48px" }}>
-        <div style={{ maxWidth: 1140, margin: "0 auto" }}>
-          <div className="reveal" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 60, flexWrap: "wrap", gap: 24 }}>
-            <div>
-              <Lbl light>{t("Возможности", "Features")}</Lbl>
-              <h2 style={{
-                fontFamily: SERIF, fontWeight: 900, fontSize: "clamp(28px, 4vw, 52px)",
-                textTransform: "uppercase", lineHeight: 1,
-                background: GRAD_TEXT, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
-              }}>
-                {t("Что внутри", "What's inside")}<br />{t("бота", "the bot")}
-              </h2>
-            </div>
-            <a href={APP_URL} target="_blank" rel="noopener noreferrer"
-              style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: GOLD, textDecoration: "none", borderBottom: `1px solid ${GOLD}`, paddingBottom: 2, fontFamily: SANS }}>
-              {t("Попробовать →", "Try it →")}
-            </a>
-          </div>
-          <div className="reveal lp-feat-grid">
+        <aside className="s-note" aria-labelledby="about-note" style={{ alignSelf: "start" }}>
+          <h3 id="about-note">{t("Важно знать", "Good to know")}</h3>
+          <ul className="s-checks">
             {[
-              { n: "01", t: t("Умная фильтрация", "Smart filtering"), d: t("ИИ анализирует кастинг и сравнивает с твоими параметрами — рост, возраст, тип внешности, город.", "AI analyzes each casting and compares it against your parameters — height, age, look, city.") },
-              { n: "02", t: t("Избранное", "Favorites"),               d: t("Сохраняй лучшие предложения одним нажатием, чтобы вернуться позже.", "Save the best offers with one tap, so you can come back to them later.") },
-              { n: "03", t: t("Чёрный список", "Blocklist"),           d: t("Добавляй слова-исключения — бот перестанет присылать нежелательное.", "Add exclusion words — the bot will stop sending anything you don't want.") },
-              { n: "04", t: t("Готовый отклик", "Ready-made reply"),   d: t("Одна кнопка — и персональный текст отклика сформирован по данным анкеты.", "One button generates a personal reply text drawn from your profile data.") },
-              { n: "05", t: t("Дайджест", "Digest"),                   d: t("Не хочешь уведомления сразу? /review покажет все новинки одним списком.", "Don't want instant notifications? /review shows all the new listings in one list.") },
-              { n: "06", t: t("Уведомления 24/7", "24/7 alerts"),      d: t("Кастинг появился в канале — ты узнаёшь первым. Без задержек.", "A casting appears in a channel — you find out first. No delays.") },
-            ].map(({ n, t: label, d }) => (
-              <div key={n} style={{ borderTop: "1px solid rgba(255,255,255,.07)", padding: "36px 0", display: "flex", gap: 28 }}>
-                <div style={{
-                  fontFamily: SERIF, fontSize: 40, fontWeight: 900, lineHeight: 1, flexShrink: 0,
-                  background: GRAD_TEXT, WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent", backgroundClip: "text",
-                  opacity: 0.7,
-                }}>{n}</div>
-                <div>
-                  <div style={{ fontSize: 11, letterSpacing: 2, textTransform: "uppercase", fontWeight: 700, color: WHITE, marginBottom: 12, fontFamily: SANS }}>{label}</div>
-                  <div style={{ fontSize: 13, lineHeight: 1.8, color: "rgba(255,255,255,.38)", fontFamily: SANS }}>{d}</div>
-                </div>
-              </div>
+              t("Несмотря на слово «Agency» в названии, мы не кадровое агентство и не работодатель. Мы не проводим кастинги и не гарантируем работу.", "Despite “Agency” in the name, we are not a recruitment agency or an employer. We don't run castings and don't guarantee work."),
+              t("Откликаетесь вы напрямую автору объявления — по ссылке на оригинал.", "You respond directly to the author of the posting via the link to the original."),
+              t("Сервис работает в Telegram: бот присылает уведомления, анкета заполняется в Mini App внутри бота.", "The service runs in Telegram: the bot sends notifications, and the profile is filled in the Mini App inside the bot."),
+              t("Регистрации на сайте нет — всё делается в Telegram.", "There's no sign-up on the website — everything happens in Telegram."),
+            ].map((x) => (
+              <li key={x}><Check size={18} strokeWidth={2.25} aria-hidden="true" />{x}</li>
             ))}
-          </div>
-        </div>
-      </section>
-
-      {/* ══ CTA PHOTO BAND ═══════════════════════════════════════════════════ */}
-      <div style={{ position: "relative", overflow: "hidden", height: 420, background: BLACK }}>
-        <img src={P.event1} alt="" style={{
-          position: "absolute", inset: 0, width: "100%", height: "100%",
-          objectFit: "cover", filter: "brightness(0.25) grayscale(20%)",
-          transform: `translateY(${(scrollY - 3500) * 0.1}px)`,
-        }} />
-        <div style={{
-          position: "absolute", inset: 0,
-          display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", textAlign: "center",
-        }}>
-          <h2 style={{
-            fontFamily: SERIF, fontWeight: 900,
-            fontSize: "clamp(40px, 8vw, 110px)",
-            textTransform: "uppercase", color: WHITE, lineHeight: 1, letterSpacing: 4,
-          }}>
-            {t("Твой кастинг ждёт", "Your casting awaits")}
-          </h2>
-          <div style={{ width: 60, height: 2, background: GOLD, margin: "28px auto" }} />
-          <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill-outline">
-            <TgIcon /> {t("Открыть в Telegram", "Open in Telegram")}
-          </a>
-        </div>
+          </ul>
+        </aside>
       </div>
-
-      {/* ══ SEO TEXT ═════════════════════════════════════════════════════════ */}
-      <div style={{ background: "#0a0a0a", padding: "0 48px 48px" }}>
-        <div style={{ borderTop: "1px solid rgba(255,255,255,.05)", paddingTop: 36, maxWidth: 1140, margin: "0 auto" }}>
-          <p style={{ fontSize: 12, lineHeight: 2, color: "rgba(255,255,255,.18)", fontFamily: SANS, maxWidth: 860 }}>
-            {t(
-              `Model Pro Agency — агрегатор кастингов для моделей, актёров и event-персонала в Москве и по всей России.
-            Сервис автоматически мониторит объявления из 200+ Telegram-каналов: кастинги для моделей,
-            кастинги для актёров без опыта, вакансии хостес и промо-моделей, работа на мероприятиях,
-            выставках и презентациях. Кастинги 2026 — актуальная база обновляется ежедневно.
-            Подходит тем, кто ищет работу моделью, хочет попасть на официальный кастинг, найти вакансии
-            event-персонала или промо-акции. Умная фильтрация подбирает только релевантные предложения
-            по вашим параметрам — росту, возрасту, типу внешности и городу.`,
-              `Model Pro Agency is a casting aggregator for models, actors and event staff in Moscow and across Russia.
-            The service automatically monitors listings from 200+ Telegram channels: castings for models,
-            castings for actors with no experience, hostess and promo-model vacancies, work at events,
-            exhibitions and presentations. Castings 2026 — an up-to-date database updated daily.
-            Ideal for anyone looking for modeling work, aiming for an official casting, or seeking
-            event-staff vacancies or promo campaigns. Smart filtering surfaces only the offers relevant
-            to your parameters — height, age, look and city.`
-            )}
-          </p>
-        </div>
-      </div>
-
-      {/* ══ FOOTER ═══════════════════════════════════════════════════════════ */}
-      <footer className="lp-section-pad" style={{ background: "#0a0a0a", color: WHITE, padding: "72px 48px 32px" }}>
-        <div className="lp-foot-grid">
-          <div>
-            <div style={{ marginBottom: 20 }}>
-              <div style={{ fontFamily: SERIF, fontWeight: 700, fontSize: 20, letterSpacing: 1, color: WHITE }}>MP</div>
-              <div style={{ fontSize: 9, letterSpacing: 3, color: GOLD, textTransform: "uppercase" }}>Agency</div>
-            </div>
-            <div style={{ fontSize: 11, letterSpacing: 1, color: "rgba(255,255,255,.25)", lineHeight: 2, fontFamily: SANS }}>
-              Model Promo Agency<br />Telegram Mini App
-            </div>
-          </div>
-          <div>
-            <div style={{ fontSize: 9, letterSpacing: 4, textTransform: "uppercase", color: GOLD, marginBottom: 24, fontFamily: SANS }}>{t("Категории", "Categories")}</div>
-            {[t("Актёры и модели", "Actors & models"), t("Event-персонал", "Event staff"), t("Разнорабочие", "General labor"), t("Администрирование", "Administration")].map((l) => (
-              <FLink key={l} href={APP_URL}>{l}</FLink>
-            ))}
-          </div>
-          <div>
-            <div style={{ fontSize: 9, letterSpacing: 4, textTransform: "uppercase", color: GOLD, marginBottom: 24, fontFamily: SANS }}>Telegram</div>
-            <FLink href={BOT_URL}>{t("Открыть бота", "Open the bot")}</FLink>
-            <FLink href={APP_URL}>Mini App</FLink>
-            <FLink href={BOT_URL}>@{BOT_USERNAME}</FLink>
-          </div>
-          <div>
-            <div style={{ fontSize: 9, letterSpacing: 4, textTransform: "uppercase", color: GOLD, marginBottom: 24, fontFamily: SANS }}>{t("Начать", "Get started")}</div>
-            <p style={{ fontSize: 13, color: "rgba(255,255,255,.3)", lineHeight: 1.8, marginBottom: 24, fontFamily: SANS }}>
-              {t("Запусти бота и заполни анкету — кастинги придут сами.", "Launch the bot and fill out your profile — castings will come to you.")}
-            </p>
-            <a href={APP_URL} target="_blank" rel="noopener noreferrer" className="pill" style={{ padding: "12px 24px" }}>
-              <TgIcon /> {t("Открыть", "Open")}
-            </a>
-          </div>
-        </div>
-        <div style={{ height: 1, background: "rgba(255,255,255,.06)", marginBottom: 24 }} />
-        <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 12, alignItems: "center" }}>
-          <div style={{ fontSize: 11, color: "rgba(255,255,255,.16)", fontFamily: SANS }}>
-            © {new Date().getFullYear()} Model Promo Agency. {t("Все права защищены", "All rights reserved")}. · {t("ИП Рябов Семён Кириллович", "Individual Entrepreneur Semyon Kirillovich Ryabov")}
-          </div>
-          <div style={{ display: "flex", gap: 20, alignItems: "center" }}>
-            {[
-              { label: t("Оферта", "Offer"),                     href: "/offer"    },
-              { label: t("Конфиденциальность", "Privacy"),       href: "/privacy"  },
-              { label: t("Контакты", "Contacts"),                href: "/contacts" },
-            ].map(({ label, href }) => (
-              <a key={href} href={href} style={{ fontSize: 11, color: "rgba(255,255,255,.25)", textDecoration: "none", fontFamily: SANS }}>
-                {label}
-              </a>
-            ))}
-            <span style={{ fontSize: 11, color: "rgba(255,255,255,.16)", fontFamily: SANS }}>16+</span>
-          </div>
-        </div>
-      </footer>
-    </div>
+    </section>
   );
 }
 
-function TgIcon({ size = 15 }: { size?: number }) {
+// ── Directions ───────────────────────────────────────────────────────────────
+
+function Directions({ t }: { t: T }) {
+  const dirs = [
+    {
+      e: "🎬", name: t("Творческие позиции", "Creative positions"),
+      who: t("Актёры и модели: кино и сериалы, реклама, модельные проекты, шоу, озвучка, театр.", "Actors and models: film and TV, ads, modeling projects, shows, voiceover, theater."),
+      match: t("пол, игровой возраст, тип проекта и роли, рост, тип внешности, цвет и длина волос, город, ставка.", "gender, playing age, project and role type, height, look, hair color and length, city, rate."),
+    },
+    {
+      e: "🎉", name: t("Event-персонал", "Event staff"),
+      who: t("Хостес, промо-модели, аниматоры — выставки, презентации, мероприятия.", "Hostesses, promo models, animators — exhibitions, presentations, events."),
+      match: t("должность, пол, возраст, рост и внешность, город, ставка.", "position, gender, age, height and look, city, rate."),
+    },
+    {
+      e: "🛠", name: t("Разнорабочие", "General labor"),
+      who: t("Хелперы, клининг, грузчики и другая разовая работа.", "Helpers, cleaning, loaders and other one-off work."),
+      match: t("вид работы, пол, возраст, город, ставка.", "type of work, gender, age, city, rate."),
+    },
+    {
+      e: "🌟", name: t("Администрирование", "Administration"),
+      who: t("Операторы регистрации, супервайзеры и другой персонал для мероприятий.", "Registration operators, supervisors and other event staff."),
+      match: t("должность, возраст, город, ставка.", "position, age, city, rate."),
+    },
+  ];
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" style={{ flexShrink: 0 }}>
-      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm5.562 8.248l-2.018 9.51c-.145.658-.537.818-1.084.508l-3-2.21-1.447 1.394c-.16.16-.295.295-.605.295l.213-3.053 5.56-5.023c.242-.213-.054-.333-.373-.12l-6.871 4.326-2.962-.924c-.643-.204-.657-.643.136-.953l11.57-4.461c.537-.194 1.006.131.881.711z" />
-    </svg>
+    <section id="directions" className="s-section s-section--cream" aria-labelledby="dirs-title">
+      <div className="s-container">
+        <div className="s-head">
+          <span className="s-eyebrow">{t("Для кого", "Who it's for")}</span>
+          <h2 id="dirs-title" className="s-h2">{t("Четыре направления — выберите одно или несколько", "Four categories — pick one or several")}</h2>
+          <p className="s-lead">
+            {t(
+              "У каждого направления своя анкета. Уведомления по каждому из них можно включать и выключать отдельно.",
+              "Each category has its own profile. Notifications for each one can be turned on and off separately.",
+            )}
+          </p>
+        </div>
+        <ul className="s-dirs">
+          {dirs.map((d) => (
+            <li key={d.name} className="s-dir">
+              <div className="s-dir__top">
+                <span className="s-dir__emoji" aria-hidden="true">{d.e}</span>
+                <h3>{d.name}</h3>
+              </div>
+              <p className="s-dir__who">{d.who}</p>
+              <p className="s-dir__match"><strong>{t("Подбор по параметрам:", "Matched by:")}</strong> {d.match}</p>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// ── How it works ─────────────────────────────────────────────────────────────
+
+function HowItWorks({ t }: { t: T }) {
+  const steps = [
+    {
+      h: t("Откройте бота", "Open the bot"),
+      p: t(`Нажмите «Открыть бота» или найдите @${BOT_USERNAME} в Telegram и отправьте /start.`, `Tap “Open the bot” or find @${BOT_USERNAME} in Telegram and send /start.`),
+    },
+    {
+      h: t("Активируйте пробный период", "Activate the free trial"),
+      p: t(`Кнопка в первом сообщении бота включает ${TRIAL_DAYS} дней полного доступа. Платить и привязывать карту не нужно.`, `The button in the bot's first message turns on ${TRIAL_DAYS} days of full access. No payment or card needed.`),
+    },
+    {
+      h: t("Заполните анкету", "Fill in your profile"),
+      p: t("В главном меню нажмите «Настроить анкету». Основную информацию — имя, возраст, город, контакты — вы вводите один раз, затем выбираете направления и параметры.", "In the main menu tap “Edit profile”. Basic info — name, age, city, contacts — is entered once, then you pick categories and parameters."),
+    },
+    {
+      h: t("Получайте и откликайтесь", "Receive and respond"),
+      p: t("Бот присылает подходящие объявления. Кнопка «Оригинал» показывает исходный пост и канал — связывайтесь с автором напрямую.", "The bot sends matching postings. The “Original” button shows the source post and channel — contact the author directly."),
+    },
+  ];
+  return (
+    <section id="how" className="s-section" aria-labelledby="how-title">
+      <div className="s-container">
+        <div className="s-head">
+          <span className="s-eyebrow">{t("Как начать", "How to start")}</span>
+          <h2 id="how-title" className="s-h2">{t("Как начать пользоваться: четыре шага", "Getting started in four steps")}</h2>
+          <p className="s-lead">{t("Понадобится только Telegram — на телефоне или компьютере.", "All you need is Telegram — on your phone or computer.")}</p>
+        </div>
+        <ol className="s-steps">
+          {steps.map((s, i) => (
+            <li key={s.h} className="s-step">
+              <span className="s-step__n" aria-hidden="true">{i + 1}</span>
+              <div>
+                <h3>{s.h}</h3>
+                <p>{s.p}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <div className="s-steps__after">
+          <BotButton label={t("Открыть бота", "Open the bot")} />
+          <span className="s-small s-muted">
+            {t("Ссылка не открывается? Проверьте, что Telegram установлен, или включите VPN.", "Link won't open? Make sure Telegram is installed, or turn on a VPN.")}
+          </span>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Features ─────────────────────────────────────────────────────────────────
+
+function Features({ t }: { t: T }) {
+  const items = [
+    { i: <SlidersHorizontal {...ICON} />, h: t("Подбор по анкете", "Profile-based matching"), p: t("Объявление приходит, только если совпадает с вашими параметрами. Минимальная ставка отсекает предложения дешевле.", "A posting arrives only if it matches your parameters. A minimum rate filters out lower-paid offers.") },
+    { i: <Inbox {...ICON} />, h: t("Сразу или сводкой", "Instantly or as a digest"), p: t("Режим «Сразу» — уведомление в момент публикации. Режим «Накопить» — объявления копятся, а ежедневная сводка приходит в выбранный час.", "“Instant” notifies you the moment a posting appears. “Collect” queues postings and sends a daily digest at the hour you choose.") },
+    { i: <Moon {...ICON} />, h: t("Ночной режим", "Night mode"), p: t("В заданные часы бот не беспокоит: объявления откладываются и ждут вас.", "During the hours you set, the bot stays quiet: postings are held until you're back.") },
+    { i: <Link2 {...ICON} />, h: t("Оригинал объявления", "Original posting"), p: t("Под каждым уведомлением — кнопка «Оригинал»: исходный текст, ссылка на пост и канал.", "Every notification has an “Original” button: the source text, the post link and the channel.") },
+    { i: <Bookmark {...ICON} />, h: t("Избранное", "Favorites"), p: t("Сохраняйте вакансии одной кнопкой. Автоудаление из избранного настраивается — от 1 дня до бессрочного хранения.", "Save postings with one tap. Auto-removal from favorites is configurable — from 1 day to never.") },
+    { i: <Ban {...ICON} />, h: t("Чёрный список слов", "Blocked words"), p: t("Объявления, где встречаются выбранные слова или фразы, не приходят.", "Postings containing the words or phrases you choose won't be sent.") },
+    { i: <CopyX {...ICON} />, h: t("Без дублей", "No duplicates"), p: t("Если объявление разослали по нескольким каналам, вы получите его один раз.", "If a posting was spread across several channels, you get it once.") },
+    { i: <Megaphone {...ICON} />, h: t("Предложить канал", "Suggest a channel"), p: t("Знаете канал с кастингами, которого нет в подборке? Отправьте ссылку — администратор проверит её, а бот сообщит, когда канал добавят.", "Know a casting channel we don't cover? Send the link — the admin will review it, and the bot will tell you once it's added.") },
+    { i: <LifeBuoy {...ICON} />, h: t("Сообщить о проблеме", "Report a problem"), p: t("Кнопка в главном меню: опишите, что пошло не так, и сообщение уйдёт администратору.", "A button in the main menu: describe what went wrong and the message goes to the admin.") },
+  ];
+  return (
+    <section id="features" className="s-section" aria-labelledby="feat-title">
+      <div className="s-container">
+        <div className="s-head">
+          <span className="s-eyebrow">{t("Возможности", "Features")}</span>
+          <h2 id="feat-title" className="s-h2">{t("Что умеет бот", "What the bot can do")}</h2>
+          <p className="s-lead">{t("Все настройки — в главном меню бота (/menu) и в анкете.", "All settings live in the bot's main menu (/menu) and in your profile.")}</p>
+        </div>
+        <ul className="s-feats">
+          {items.map((x) => (
+            <li key={x.h} className="s-feat">
+              <span className="s-feat__icon">{x.i}</span>
+              <div><h3>{x.h}</h3><p>{x.p}</p></div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// ── Use cases ────────────────────────────────────────────────────────────────
+
+function UseCases({ t }: { t: T }) {
+  const cases = [
+    {
+      h: t("Актриса ищет роли под свой типаж", "An actress looking for roles that fit her type"),
+      s: t("Нужны съёмки в кино и рекламе, но большинство кастингов — на другой возраст или внешность.", "She wants film and ad work, but most castings are for a different age or look."),
+      d: t("Направление «Творческие позиции»: игровой возраст, рост, внешность, типы проектов и ролей.", "The “Creative positions” category: playing age, height, look, project and role types."),
+      r: t("Приходят роли, требования которых совпадают с анкетой, — без ручного просмотра каналов.", "Only roles whose requirements match the profile arrive — no manual channel browsing."),
+    },
+    {
+      h: t("Подработка на выходные", "A weekend side job"),
+      s: t("Студенту нужна подработка хелпером или грузчиком, но не за любые деньги.", "A student needs work as a helper or loader, but not at any price."),
+      d: t("Направление «Разнорабочие»: вид работы, город и минимальная ставка.", "The “General labor” category: type of work, city and minimum rate."),
+      r: t("Объявления со ставкой ниже указанной не приходят.", "Postings with a lower rate are not sent."),
+    },
+    {
+      h: t("Работа на выставках и мероприятиях", "Work at exhibitions and events"),
+      s: t("Хостес следит за event-вакансиями сразу в нескольких каналах.", "A hostess follows event job posts across several channels."),
+      d: t("Направление «Event-персонал»: нужные должности, рост, город. Если готовы к поездкам — отметьте это в основной информации.", "The “Event staff” category: positions, height, city. If you're open to travel, tick it in basic info."),
+      r: t("Одна лента из всех каналов, повторы отсеиваются.", "One feed from all channels, with repeats filtered out."),
+    },
+    {
+      h: t("Некогда следить за уведомлениями днём", "No time for notifications during the day"),
+      s: t("Днём работа или учёба, отвлекаться на каждое сообщение неудобно.", "Work or classes during the day make every ping a distraction."),
+      d: t("Меню «Доставка»: режим «Накопить» и время ежедневной сводки.", "The “Delivery” menu: “Collect” mode and the daily digest time."),
+      r: t("Все подходящие объявления — одной подборкой в выбранный час.", "All matching postings in one batch at the hour you chose."),
+    },
+  ];
+  return (
+    <section id="cases" className="s-section s-section--cream" aria-labelledby="cases-title">
+      <div className="s-container">
+        <div className="s-head">
+          <span className="s-eyebrow">{t("Примеры", "Examples")}</span>
+          <h2 id="cases-title" className="s-h2">{t("Как это работает на практике", "How it works in practice")}</h2>
+        </div>
+        <ul className="s-cases">
+          {cases.map((c) => (
+            <li key={c.h} className="s-case">
+              <h3>{c.h}</h3>
+              <dl>
+                <div><dt>{t("Ситуация", "Situation")}</dt><dd>{c.s}</dd></div>
+                <div><dt>{t("Что указать", "What to set")}</dt><dd>{c.d}</dd></div>
+                <div><dt>{t("Результат", "Result")}</dt><dd>{c.r}</dd></div>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// ── Pricing ──────────────────────────────────────────────────────────────────
+
+function monthsLabel(n: number, t: T) {
+  const ru = n === 1 ? "1 месяц" : n < 5 ? `${n} месяца` : `${n} месяцев`;
+  return t(ru, n === 1 ? "1 month" : `${n} months`);
+}
+
+function Pricing({ t }: { t: T }) {
+  return (
+    <section id="pricing" className="s-section" aria-labelledby="pricing-title">
+      <div className="s-container s-pricing">
+        <div>
+          <span className="s-eyebrow">{t("Тарифы", "Pricing")}</span>
+          <h2 id="pricing-title" className="s-h2">{t("Сколько стоит подписка", "How much it costs")}</h2>
+          <div className="s-trial" style={{ marginTop: 24 }}>
+            <b>{t(`${TRIAL_DAYS} дней бесплатно`, `${TRIAL_DAYS} days free`)}</b>
+            <span>{t("Полный доступ для новых пользователей. Включается кнопкой в боте, карта не нужна.", "Full access for new users. Turned on with a button in the bot, no card needed.")}</span>
+          </div>
+          <ul className="s-checks">
+            {[
+              t("С подпиской приходят все подходящие объявления, без ограничений.", "With a subscription you get every matching posting, without limits."),
+              t("Без подписки бот продолжает работать, но присылает не больше одного уведомления в сутки.", "Without one the bot keeps working, but sends at most one notification per day."),
+              t("Оплата банковской картой или через СБП на странице ЮKassa.", "Pay by bank card or SBP on the YooKassa page."),
+              t("Автосписаний нет. Оплаченные дни добавляются к текущему сроку подписки.", "No auto-charges. Paid days are added to your current subscription term."),
+              t("Где оплатить: главное меню бота → «Оформить подписку».", "Where to pay: the bot's main menu → “Subscribe”."),
+            ].map((x) => (
+              <li key={x}><Check size={18} strokeWidth={2.25} aria-hidden="true" />{x}</li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <table className="s-plans">
+            <caption>{t("Стоимость подписки", "Subscription prices")}</caption>
+            <thead>
+              <tr>
+                <th scope="col">{t("Срок", "Term")}</th>
+                <th scope="col">{t("В месяц", "Per month")}</th>
+                <th scope="col">{t("Стоимость", "Price")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {PLANS.map((p) => {
+                const save = Math.round((1 - p.price / (BASE_MONTHLY_PRICE * p.months)) * 100);
+                return (
+                  <tr key={p.months}>
+                    <th scope="row">
+                      {monthsLabel(p.months, t)}
+                      {save > 0 && <span className="save">−{save}%</span>}
+                    </th>
+                    <td className="per">≈ {Math.round(p.price / p.months)} ₽</td>
+                    <td className="price">{p.price.toLocaleString("ru-RU")} ₽</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+          <p className="s-pricing__foot">
+            {t("Цены в рублях. Актуальная стоимость и действующие акции показываются в боте перед оплатой. Условия — в ", "Prices in rubles. The current price and any promotions are shown in the bot before payment. Terms are in the ")}
+            <a className="s-link" href="/offer">{t("публичной оферте", "public offer")}</a>.
+          </p>
+          <div style={{ marginTop: 24 }}>
+            <BotButton label={t("Попробовать бесплатно", "Try it for free")} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── FAQ ──────────────────────────────────────────────────────────────────────
+
+function faqItems(t: T): { q: string; a: React.ReactNode }[] {
+  return [
+    {
+      q: t("ModelPro Agency — это кадровое агентство?", "Is ModelPro Agency a recruitment agency?"),
+      a: <p>{t("Нет. ModelPro Agency — информационный сервис: бот собирает объявления, опубликованные в Telegram-каналах, и показывает вам подходящие. Мы не работодатель, не проводим кастинги и не гарантируем трудоустройство.", "No. ModelPro Agency is an information service: the bot collects postings published in Telegram channels and shows you the matching ones. We're not an employer, don't run castings and don't guarantee employment.")}</p>,
+    },
+    {
+      q: t("Нужно ли что-то устанавливать или регистрироваться на сайте?", "Do I need to install anything or sign up on the website?"),
+      a: <p>{t("Нет. Нужен только Telegram. Бот и анкета (Mini App) открываются прямо в нём — на телефоне или компьютере. Вход — через ваш аккаунт Telegram.", "No. You only need Telegram. The bot and the profile (Mini App) open right inside it — on your phone or computer. You sign in with your Telegram account.")}</p>,
+    },
+    {
+      q: t("Сколько стоит и есть ли бесплатный период?", "How much does it cost, and is there a free trial?"),
+      a: <p>{t(`Новые пользователи получают ${TRIAL_DAYS} дней полного доступа бесплатно. Затем подписка — от ${BASE_MONTHLY_PRICE} ₽ в месяц, длинные тарифы выгоднее. Без подписки бот присылает не больше одного уведомления в сутки.`, `New users get ${TRIAL_DAYS} days of full access for free. After that a subscription costs from ${BASE_MONTHLY_PRICE} ₽ per month, and longer plans are cheaper. Without a subscription the bot sends at most one notification per day.`)}</p>,
+    },
+    {
+      q: t("Как оплатить? Будут ли автоматические списания?", "How do I pay? Will I be charged automatically?"),
+      a: <p>{t("В боте: главное меню → «Оформить подписку» → выберите срок → «Оплатить». Откроется страница ЮKassa — картой или через СБП. Подписка включится сразу после оплаты. Автосписаний нет: каждое продление вы оплачиваете сами.", "In the bot: main menu → “Subscribe” → pick a term → “Pay”. The YooKassa page opens — pay by card or SBP. The subscription activates right after payment. There are no auto-charges: you pay for each renewal yourself.")}</p>,
+    },
+    {
+      q: t("Можно ли вернуть деньги?", "Can I get a refund?"),
+      a: <p>{t("По условиям оферты возврат за неиспользованный остаток подписки не производится, кроме случаев, предусмотренных законодательством РФ. По вопросам оплаты пишите на ", "Under the offer, the unused part of a subscription is not refunded, except where required by Russian law. For payment questions, email ")}<a className="s-link" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>,
+    },
+    {
+      q: t("Как откликнуться на кастинг?", "How do I respond to a casting?"),
+      a: <p>{t("Нажмите «Оригинал» под уведомлением: бот покажет исходный текст объявления, ссылку на пост и канал. Свяжитесь с автором тем способом, который указан в объявлении.", "Tap “Original” under the notification: the bot shows the source text, the post link and the channel. Contact the author the way the posting says.")}</p>,
+    },
+    {
+      q: t("Можно выбрать несколько направлений?", "Can I choose several categories?"),
+      a: <p>{t("Да. Для каждого направления заполняется своя анкета, а основная информация — общая и вводится один раз. Уведомления по каждому направлению включаются и выключаются переключателем внутри анкеты.", "Yes. Each category has its own profile, while the basic info is shared and entered once. Notifications for each category are switched on or off with a toggle inside its profile.")}</p>,
+    },
+    {
+      q: t("Почему мне не приходят уведомления?", "Why am I not getting notifications?"),
+      a: (
+        <>
+          <p>{t("Проверьте по порядку:", "Check the following:")}</p>
+          <ul className="s-checks" style={{ marginTop: 10 }}>
+            {[
+              t("анкета направления заполнена, а уведомления по нему включены;", "the category profile is filled in and its notifications are on;"),
+              t("чат с ботом не остановлен и бот не заблокирован;", "the chat with the bot isn't stopped and the bot isn't blocked;"),
+              t("в меню «Доставка» не выбран режим «Накопить» и сейчас не действует ночной режим;", "the “Delivery” menu isn't set to “Collect”, and night mode isn't active right now;"),
+              t("объявления не попадают под ваш чёрный список слов;", "postings don't hit your blocked words;"),
+              t("подписка активна — без неё приходит одно уведомление в сутки.", "your subscription is active — without it you get one notification per day."),
+            ].map((x) => <li key={x}><Check size={18} strokeWidth={2.25} aria-hidden="true" />{x}</li>)}
+          </ul>
+          <p style={{ marginTop: 12 }}>{t("Если всё в порядке, а уведомлений нет — нажмите «Сообщить о проблеме» в главном меню бота.", "If everything looks right but nothing arrives, tap “Report a problem” in the bot's main menu.")}</p>
+        </>
+      ),
+    },
+    {
+      q: t("Ссылка на бота не открывается. Что делать?", "The bot link won't open. What should I do?"),
+      a: <p>{t(`Убедитесь, что Telegram установлен и вы вошли в аккаунт. Если сайт t.me недоступен в вашей сети, включите VPN или найдите бота в поиске Telegram: @${BOT_USERNAME}.`, `Make sure Telegram is installed and you're signed in. If t.me is blocked on your network, turn on a VPN or search for the bot in Telegram: @${BOT_USERNAME}.`)}</p>,
+    },
+    {
+      q: t("Какие данные хранятся и как их удалить?", "What data is stored, and how do I delete it?"),
+      a: <p>{t("Сервис хранит данные аккаунта Telegram и то, что вы указали в анкете, — чтобы подбирать объявления. Подробно — в ", "The service stores your Telegram account data and what you entered in your profile, in order to match postings. Details are in the ")}<a className="s-link" href="/privacy">{t("политике конфиденциальности", "privacy policy")}</a>{t(". Чтобы удалить данные, напишите на ", ". To delete your data, email ")}<a className="s-link" href={`mailto:${EMAIL}`}>{EMAIL}</a>.</p>,
+    },
+    {
+      q: t("Как связаться с поддержкой?", "How do I contact support?"),
+      a: <p>{t("По работе бота — кнопка «Сообщить о проблеме» в главном меню. По оплате, удалению данных и юридическим вопросам — ", "For anything about the bot — the “Report a problem” button in the main menu. For payments, data deletion and legal questions — ")}<a className="s-link" href={`mailto:${EMAIL}`}>{EMAIL}</a>{t(". Все контакты и реквизиты — на странице ", ". All contacts and details are on the ")}<a className="s-link" href="/contacts">{t("«Контакты»", "Contacts page")}</a>.</p>,
+    },
+  ];
+}
+
+function Faq({ t }: { t: T }) {
+  const items = faqItems(t);
+  return (
+    <section id="faq" className="s-section s-section--cream" aria-labelledby="faq-title">
+      <div className="s-container">
+        <div className="s-head">
+          <span className="s-eyebrow">{t("Вопросы", "FAQ")}</span>
+          <h2 id="faq-title" className="s-h2">{t("Вопросы и ответы", "Questions and answers")}</h2>
+        </div>
+        <div className="s-faq">
+          {items.map((x) => (
+            <details key={x.q}>
+              <summary>
+                {x.q}
+                <Plus size={22} aria-hidden="true" />
+              </summary>
+              <div className="s-faq__a">{x.a}</div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── CTA ──────────────────────────────────────────────────────────────────────
+
+function FinalCta({ t, ctaRef }: { t: T; ctaRef: React.RefObject<HTMLElement> }) {
+  return (
+    <section ref={ctaRef} className="s-cta" aria-labelledby="cta-title">
+      <div className="s-container s-cta__row">
+        <div>
+          <h2 id="cta-title" className="s-h2">{t("Заполните анкету один раз — дальше бот ищет за вас", "Fill in your profile once — the bot does the searching")}</h2>
+          <p>{t(`${TRIAL_DAYS} дней полного доступа бесплатно. Понадобится только Telegram.`, `${TRIAL_DAYS} days of full access for free. All you need is Telegram.`)}</p>
+        </div>
+        <div className="s-cta__actions">
+          <BotButton label={t("Открыть бота в Telegram", "Open the bot in Telegram")} />
+          <small>@{BOT_USERNAME}</small>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ── Page ─────────────────────────────────────────────────────────────────────
+
+/** Мобильная плавающая кнопка: видна после первого экрана и прячется у финального CTA.
+ * Считаем по scroll, а не IntersectionObserver: при резком переходе (якорь, «наверх»)
+ * элемент может перескочить через вьюпорт, и наблюдатель не сработает. */
+function useStickyCta(heroEnd: React.RefObject<Element>, cta: React.RefObject<Element>) {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const h = heroEnd.current?.getBoundingClientRect();
+      const c = cta.current?.getBoundingClientRect();
+      const pastHero = !!h && h.top < 0;
+      const ctaVisible = !!c && c.top < window.innerHeight && c.bottom > 0;
+      setShow(pastHero && !ctaVisible);
+    };
+    const onScroll = () => { if (!frame) frame = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, [heroEnd, cta]);
+  return show;
+}
+
+export function LandingPage() {
+  const { t } = useLang();
+  const heroEndRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLElement>(null);
+  const showSticky = useStickyCta(heroEndRef, ctaRef);
+
+  useEffect(() => {
+    document.documentElement.lang = t("ru", "en");
+  }, [t]);
+
+  return (
+    <SiteShell
+      stickyCta={
+        <div className={`s-sticky${showSticky ? " is-visible" : ""}`}>
+          <BotButton block label={t("Открыть бота в Telegram", "Open the bot in Telegram")} />
+        </div>
+      }
+    >
+      <Hero t={t} heroEndRef={heroEndRef} />
+      <About t={t} />
+      <Directions t={t} />
+      <HowItWorks t={t} />
+      <Features t={t} />
+      <UseCases t={t} />
+      <Pricing t={t} />
+      <Faq t={t} />
+      <FinalCta t={t} ctaRef={ctaRef} />
+    </SiteShell>
   );
 }

@@ -4,9 +4,8 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
-    <title>Кастинги для моделей и актёров — Model Pro Agency | Telegram</title>
-    <meta name="description" content="Находи кастинги для моделей, актёров, промо и event-персонала. Model Pro Agency собирает объявления из 200+ Telegram-каналов. Кастинги Москва 2026, работа для моделей и хостес — всё в одном месте." />
-    <meta name="keywords" content="кастинги для моделей, кастинги для актёров, кастинг Москва 2026, работа моделью, модельное агентство Москва, агрегатор кастингов, event персонал работа, хостес работа, промо модели, telegram кастинги, кастинги сегодня, как стать моделью, кастинги без опыта, работа на мероприятии, модели для выставок, промо персонал, кастинги официальные, model pro agency, кастинги актёры Москва, подбор персонала на мероприятие" />
+    <title>ModelPro Agency — Telegram-бот с подходящими кастингами и подработками</title>
+    <meta name="description" content="ModelPro Agency читает Telegram-каналы с кастингами и вакансиями и присылает только подходящие по вашей анкете: для актёров, моделей, event-персонала и разнорабочих. 7 дней бесплатно, далее от 499 ₽ в месяц." />
     <link rel="canonical" href="https://modelpro.agency/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
@@ -14,18 +13,16 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://modelpro.agency/" />
-    <meta property="og:site_name" content="Model Pro Agency" />
+    <meta property="og:site_name" content="ModelPro Agency" />
     <meta property="og:locale" content="ru_RU" />
-    <meta property="og:title" content="Model Pro Agency — Агрегатор кастингов в Telegram" />
-    <meta property="og:description" content="Находи кастинги для моделей, актёров и event-персонала в одном месте. 200+ каналов, уведомления 24/7." />
+    <meta property="og:title" content="ModelPro Agency — подходящие кастинги и подработки в Telegram" />
+    <meta property="og:description" content="Бот разбирает объявления из Telegram-каналов и присылает только те, что совпадают с вашей анкетой. 7 дней бесплатно." />
     <meta property="og:image" content="https://modelpro.agency/photos/h1.jpg" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Model Pro Agency — Агрегатор кастингов в Telegram" />
-    <meta name="twitter:description" content="Находи кастинги для моделей, актёров и event-персонала в одном месте. 200+ каналов, уведомления 24/7." />
+    <meta name="twitter:title" content="ModelPro Agency — подходящие кастинги и подработки в Telegram" />
+    <meta name="twitter:description" content="Бот разбирает объявления из Telegram-каналов и присылает только те, что совпадают с вашей анкетой. 7 дней бесплатно." />
     <meta name="twitter:image" content="https://modelpro.agency/photos/h1.jpg" />
 
     <!-- Structured data -->
@@ -33,28 +30,15 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "Model Pro Agency",
+      "name": "ModelPro Agency",
+      "email": "info@modelpro.agency",
       "url": "https://modelpro.agency",
-      "description": "Агрегатор кастингов для моделей, актёров и event-персонала в Telegram",
+      "description": "Telegram-бот, который собирает кастинги и подработки из Telegram-каналов и присылает подходящие по анкете пользователя",
       "sameAs": ["https://t.me/ModelProAgency_bot"]
     }
     </script>
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      "name": "Model Pro Agency",
-      "url": "https://modelpro.agency",
-      "description": "Умный агрегатор кастингов в Telegram — находи объявления для моделей, актёров и event-персонала",
-      "potentialAction": {
-        "@type": "SearchAction",
-        "target": "https://t.me/ModelProAgency_bot",
-        "query-input": "required name=search_term_string"
-      }
-    }
-    </script>
 
-    <!-- FAQ structured data — rich snippets в Google/Яндекс -->
+    <!-- FAQ structured data — должно совпадать с разделом «Вопросы и ответы» на главной -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -62,43 +46,23 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "Как найти кастинги для моделей в Москве?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Откройте Model Pro Agency в Telegram (@ModelProAgency_bot), заполните анкету с параметрами и получайте уведомления о подходящих кастингах из 200+ каналов в режиме 24/7."
-          }
+          "name": "ModelPro Agency — это кадровое агентство?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Нет. ModelPro Agency — информационный сервис: бот собирает объявления, опубликованные в Telegram-каналах, и показывает подходящие. Сервис не является работодателем, не проводит кастинги и не гарантирует трудоустройство." }
         },
         {
           "@type": "Question",
-          "name": "Как попасть на кастинг актёру без опыта?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Model Pro Agency собирает кастинги всех уровней — от начинающих до профессионалов. Укажите в анкете категорию 'Актёры и модели', и сервис будет присылать подходящие объявления автоматически."
-          }
+          "name": "Сколько стоит и есть ли бесплатный период?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Новые пользователи получают 7 дней полного доступа бесплатно. Затем подписка — от 499 ₽ в месяц. Без подписки бот присылает не больше одного уведомления в сутки." }
         },
         {
           "@type": "Question",
-          "name": "Где найти работу хостес или промо-модели?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "В Model Pro Agency есть отдельная категория Event-персонал — хостес, промо-модели, персонал на выставки и мероприятия. Сервис мониторит 200+ каналов и присылает актуальные вакансии."
-          }
+          "name": "Как оплатить? Будут ли автоматические списания?",
+          "acceptedAnswer": { "@type": "Answer", "text": "В боте @ModelProAgency_bot: главное меню → «Оформить подписку» → выберите срок → «Оплатить». Оплата картой или через СБП на странице ЮKassa. Автосписаний нет." }
         },
         {
           "@type": "Question",
-          "name": "Как подобрать моделей на мероприятие или выставку?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Model Pro Agency — агрегатор для тех, кто ищет работу в модельной и event-индустрии. Для B2B-подбора моделей обратитесь напрямую через Telegram-бот @ModelProAgency_bot."
-          }
-        },
-        {
-          "@type": "Question",
-          "name": "Сколько стоит подписка на Model Pro Agency?",
-          "acceptedAnswer": {
-            "@type": "Answer",
-            "text": "Базовый доступ к кастингам бесплатный. Расширенный функционал (умная фильтрация, автогенерация откликов, избранное) доступен по платной подписке — подробности в боте @ModelProAgency_bot."
-          }
+          "name": "Как откликнуться на кастинг?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Нажмите «Оригинал» под уведомлением: бот покажет исходный текст объявления, ссылку на пост и канал. Свяжитесь с автором способом, указанным в объявлении." }
         }
       ]
     }
