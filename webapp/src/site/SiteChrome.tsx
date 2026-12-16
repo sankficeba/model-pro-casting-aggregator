@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { ChevronRight, Info, Menu, X } from "lucide-react";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useLang } from "../i18n";
 import {
   APP_URL,
@@ -21,63 +21,59 @@ export function TgIcon({ size = 18 }: { size?: number }) {
   );
 }
 
-/** Главная кнопка «Открыть бота» — везде одинаковая. */
+/** Главная кнопка сайта. Ведёт в бота: там пробный период и меню. */
 export function BotButton({
   label,
+  variant = "solid",
   size,
   block,
   onClick,
 }: {
   label?: string;
+  variant?: "solid" | "light";
   size?: "sm";
   block?: boolean;
   onClick?: () => void;
 }) {
   const { t } = useLang();
-  const cls = ["s-btn", "s-btn--primary", size === "sm" && "s-btn--sm", block && "s-btn--block"]
-    .filter(Boolean)
-    .join(" ");
+  const cls = [
+    "s-btn",
+    variant === "light" ? "s-btn--light" : "s-btn--solid",
+    size === "sm" && "s-btn--sm",
+    block && "s-btn--block",
+  ].filter(Boolean).join(" ");
   return (
-    <a href={APP_URL} target="_blank" rel="noopener noreferrer" className={cls} onClick={onClick}>
+    <a href={BOT_URL} target="_blank" rel="noopener noreferrer" className={cls} onClick={onClick}>
       <TgIcon size={size === "sm" ? 16 : 18} />
       {label ?? t("Открыть бота", "Open the bot")}
     </a>
   );
 }
 
-function Logo({ light }: { light?: boolean }) {
+export function Logo({ light }: { light?: boolean }) {
+  const { t } = useLang();
   return (
-    <a href="/" className={`s-logo${light ? " s-logo--light" : ""}`} aria-label="ModelPro Agency — на главную">
+    <a href="/" className={`s-logo${light ? " s-logo--light" : ""}`} aria-label={t("ModelPro Agency, на главную", "ModelPro Agency, home")}>
       <span className="s-logo__mark">ModelPro</span>
       <span className="s-logo__sub">Agency</span>
     </a>
   );
 }
 
-function useNavItems() {
+function useNav() {
   const { t } = useLang();
   return [
-    { href: "/#about", label: t("О сервисе", "About") },
-    { href: "/#how", label: t("Как начать", "How to start") },
-    { href: "/#features", label: t("Возможности", "Features") },
+    { href: "/#castings", label: t("Кастинги", "Castings") },
+    { href: "/#how", label: t("Как это работает", "How it works") },
     { href: "/#pricing", label: t("Тарифы", "Pricing") },
     { href: "/#faq", label: t("Вопросы", "FAQ") },
     { href: "/contacts", label: t("Контакты", "Contacts") },
   ];
 }
 
-function useDocItems() {
-  const { t } = useLang();
-  return [
-    { href: "/offer", label: t("Публичная оферта", "Public offer") },
-    { href: "/privacy", label: t("Политика конфиденциальности", "Privacy policy") },
-    { href: "/contacts", label: t("Контакты и реквизиты", "Contacts & details") },
-  ];
-}
-
 function SiteHeader() {
   const { t, lang, setLang } = useLang();
-  const nav = useNavItems();
+  const nav = useNav();
   const [open, setOpen] = useState(false);
   const path = window.location.pathname;
 
@@ -85,7 +81,7 @@ function SiteHeader() {
     document.body.style.overflow = open ? "hidden" : "";
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    const onResize = () => { if (window.innerWidth >= 1160) setOpen(false); };
+    const onResize = () => { if (window.innerWidth >= 1024) setOpen(false); };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onResize);
     return () => {
@@ -109,16 +105,14 @@ function SiteHeader() {
   return (
     <>
       <header className="s-header">
-        <div className="s-container s-header__row">
+        <div className="s-wrap s-header__row">
           <Logo />
-          <nav className="s-nav" aria-label={t("Основная навигация", "Main navigation")}>
+          <nav className="s-nav" aria-label={t("Разделы сайта", "Site sections")}>
             {nav.map((n) => (
-              <a key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>
-                {n.label}
-              </a>
+              <a key={n.href} href={n.href} aria-current={path === n.href ? "page" : undefined}>{n.label}</a>
             ))}
           </nav>
-          <div className="s-header__actions">
+          <div className="s-header__end">
             {langBtn}
             <span className="s-header__cta"><BotButton size="sm" /></span>
             <button
@@ -137,35 +131,24 @@ function SiteHeader() {
 
       {open && (
         <div id="s-mnav" className="s-mnav">
-          <div className="s-container">
+          <div className="s-wrap">
             <nav aria-label={t("Меню", "Menu")}>
-              <ul>
-                {nav.map((n) => (
+              <ol className="s-mnav__list">
+                {nav.map((n, i) => (
                   <li key={n.href}>
                     <a href={n.href} onClick={() => setOpen(false)}>
+                      <span className="s-mnav__n">{String(i + 1).padStart(2, "0")}</span>
                       {n.label}
-                      <ChevronRight size={20} aria-hidden="true" />
                     </a>
                   </li>
                 ))}
-              </ul>
+              </ol>
             </nav>
-            <div className="s-mnav__group">
-              <div className="s-mnav__label">{t("Документы", "Documents")}</div>
-              <ul>
-                {mobileDocItems(t).map((d) => (
-                  <li key={d.href}>
-                    <a href={d.href} onClick={() => setOpen(false)}>
-                      {d.label}
-                      <ChevronRight size={20} aria-hidden="true" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="s-mnav__cta">
-              <BotButton block onClick={() => setOpen(false)} label={t("Открыть бота в Telegram", "Open the bot in Telegram")} />
-            </div>
+            <ul className="s-mnav__docs">
+              <li><a href="/offer" onClick={() => setOpen(false)}>{t("Публичная оферта", "Public offer")}</a></li>
+              <li><a href="/privacy" onClick={() => setOpen(false)}>{t("Политика конфиденциальности", "Privacy policy")}</a></li>
+            </ul>
+            <BotButton block onClick={() => setOpen(false)} label={t("Открыть бота в Telegram", "Open the bot in Telegram")} />
           </div>
         </div>
       )}
@@ -173,69 +156,67 @@ function SiteHeader() {
   );
 }
 
-// «Контакты» уже есть в основном списке меню, здесь — только документы.
-function mobileDocItems(t: (ru: string, en: string) => string) {
-  return [
-    { href: "/offer", label: t("Публичная оферта", "Public offer") },
-    { href: "/privacy", label: t("Политика конфиденциальности", "Privacy policy") },
-  ];
-}
-
 function SiteFooter() {
   const { t } = useLang();
-  const docs = useDocItems();
+  const ext = { target: "_blank", rel: "noopener noreferrer" } as const;
   return (
     <footer className="s-footer">
-      <div className="s-container">
-        <div className="s-footer__grid">
+      <div className="s-wrap">
+        <div className="s-footer__top">
           <div className="s-footer__brand">
             <Logo light />
             <p>
               {t(
-                "Telegram-бот, который собирает кастинги и подработки из Telegram-каналов и присылает подходящие по вашей анкете.",
-                "A Telegram bot that collects castings and gigs from Telegram channels and sends you the ones that match your profile.",
+                "Кастинги, съёмки и подработки из Telegram-каналов. Бот присылает объявления, которые подходят под вашу анкету.",
+                "Castings, shoots and side gigs from Telegram channels. The bot sends you the posts that fit your profile.",
               )}
             </p>
+            <BotButton variant="light" label={t("Открыть бота", "Open the bot")} />
           </div>
-          <div>
-            <h2>{t("Сервис", "Service")}</h2>
-            <ul>
-              <li><a href="/#about">{t("О сервисе", "About")}</a></li>
-              <li><a href="/#how">{t("Как начать", "How to start")}</a></li>
-              <li><a href="/#features">{t("Возможности", "Features")}</a></li>
-              <li><a href="/#pricing">{t("Тарифы", "Pricing")}</a></li>
-              <li><a href="/#faq">{t("Вопросы и ответы", "FAQ")}</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2>{t("Поддержка", "Support")}</h2>
-            <ul>
-              <li><a href={BOT_URL} target="_blank" rel="noopener noreferrer">@{BOT_USERNAME}</a></li>
-              <li><a href={APP_URL} target="_blank" rel="noopener noreferrer">{t("Mini App (анкета)", "Mini App (profile)")}</a></li>
-              <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
-            </ul>
-          </div>
-          <div>
-            <h2>{t("Документы", "Documents")}</h2>
-            <ul>
-              {docs.map((d) => (
-                <li key={d.href}><a href={d.href}>{d.label}</a></li>
-              ))}
-            </ul>
-          </div>
+          <nav className="s-footer__cols" aria-label={t("Ссылки", "Links")}>
+            <div>
+              <h2>{t("Сервис", "Service")}</h2>
+              <ul>
+                <li><a href="/#castings">{t("Свежие кастинги", "Latest castings")}</a></li>
+                <li><a href="/#how">{t("Как это работает", "How it works")}</a></li>
+                <li><a href="/#pricing">{t("Тарифы", "Pricing")}</a></li>
+                <li><a href="/#faq">{t("Вопросы и ответы", "FAQ")}</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>Telegram</h2>
+              <ul>
+                <li><a href={BOT_URL} {...ext}>{t("Бот", "Bot")} @{BOT_USERNAME} <ArrowUpRight size={14} aria-hidden="true" /></a></li>
+                <li><a href={APP_URL} {...ext}>{t("Анкета (Mini App)", "Profile (Mini App)")} <ArrowUpRight size={14} aria-hidden="true" /></a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>{t("Поддержка", "Support")}</h2>
+              <ul>
+                <li><a href={`mailto:${EMAIL}`}>{EMAIL}</a></li>
+                <li><a href="/contacts">{t("Как с нами связаться", "How to reach us")}</a></li>
+              </ul>
+            </div>
+            <div>
+              <h2>{t("Документы", "Legal")}</h2>
+              <ul>
+                <li><a href="/offer">{t("Публичная оферта", "Public offer")}</a></li>
+                <li><a href="/privacy">{t("Политика конфиденциальности", "Privacy policy")}</a></li>
+                <li><a href="/contacts">{t("Реквизиты", "Business details")}</a></li>
+              </ul>
+            </div>
+          </nav>
         </div>
         <div className="s-footer__legal">
-          <span>
-            © {new Date().getFullYear()} ModelPro Agency · {t(OWNER_SHORT_RU, OWNER_SHORT_EN)} · {t("ИНН", "INN")} {INN} · {t("ОГРНИП", "OGRNIP")} {OGRNIP}
-          </span>
-          <span>{t("Сервис не является работодателем или кадровым агентством", "The service is not an employer or a recruitment agency")} · 16+</span>
+          <p>© {new Date().getFullYear()} ModelPro Agency · {t(OWNER_SHORT_RU, OWNER_SHORT_EN)} · {t("ИНН", "INN")} {INN} · {t("ОГРНИП", "OGRNIP")} {OGRNIP}</p>
+          <p>{t("Сервис собирает объявления и не является работодателем или кадровым агентством.", "We collect job posts. We are not an employer or a recruitment agency.")} 16+</p>
         </div>
       </div>
     </footer>
   );
 }
 
-/** Подсказка при переходе в Telegram: в РФ t.me может не открываться без VPN. */
+/** В РФ t.me иногда не открывается без VPN: подсказываем после клика. */
 function TelegramHint() {
   const { t } = useLang();
   const [show, setShow] = useState(false);
@@ -258,22 +239,21 @@ function TelegramHint() {
   if (!show) return null;
   return (
     <div className="s-toast" role="status">
-      <Info size={18} aria-hidden="true" />
-      <span>
-        {t(
-          "Открываем Telegram. Если ничего не произошло — проверьте, что Telegram установлен, или включите VPN.",
-          "Opening Telegram. If nothing happens, make sure Telegram is installed or turn on a VPN.",
-        )}
-      </span>
+      {t(
+        "Открываем Telegram. Если ничего не произошло, проверьте, что приложение установлено, или включите VPN.",
+        "Opening Telegram. If nothing happens, check that the app is installed or try a VPN.",
+      )}
     </div>
   );
 }
 
 export function SiteShell({ children, stickyCta }: { children: ReactNode; stickyCta?: ReactNode }) {
+  const { t } = useLang();
   return (
     <div className="site">
+      <a className="s-skip" href="#main">{t("Перейти к содержанию", "Skip to content")}</a>
       <SiteHeader />
-      <main>{children}</main>
+      <main id="main">{children}</main>
       <SiteFooter />
       {stickyCta}
       <TelegramHint />

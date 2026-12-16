@@ -4,25 +4,26 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
-    <title>ModelPro Agency — Telegram-бот с подходящими кастингами и подработками</title>
-    <meta name="description" content="ModelPro Agency читает Telegram-каналы с кастингами и вакансиями и присылает только подходящие по вашей анкете: для актёров, моделей, event-персонала и разнорабочих. 7 дней бесплатно, далее от 499 ₽ в месяц." />
+    <title>ModelPro Agency — кастинги, съёмки и подработки в Telegram</title>
+    <meta name="description" content="Telegram-бот собирает кастинги и вакансии из сотен каналов и присылает подходящие по анкете: актёрам, моделям, event-персоналу и на подработки. 7 дней бесплатно, потом от 499 ₽ в месяц." />
     <link rel="canonical" href="https://modelpro.agency/" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="preload" as="image" href="/photos/h2.jpg" />
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://modelpro.agency/" />
     <meta property="og:site_name" content="ModelPro Agency" />
     <meta property="og:locale" content="ru_RU" />
-    <meta property="og:title" content="ModelPro Agency — подходящие кастинги и подработки в Telegram" />
-    <meta property="og:description" content="Бот разбирает объявления из Telegram-каналов и присылает только те, что совпадают с вашей анкетой. 7 дней бесплатно." />
+    <meta property="og:title" content="ModelPro Agency — кастинги, съёмки и подработки в Telegram" />
+    <meta property="og:description" content="Бот читает сотни Telegram-каналов и присылает объявления, которые подходят под вашу анкету. 7 дней бесплатно." />
     <meta property="og:image" content="https://modelpro.agency/photos/h1.jpg" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="ModelPro Agency — подходящие кастинги и подработки в Telegram" />
-    <meta name="twitter:description" content="Бот разбирает объявления из Telegram-каналов и присылает только те, что совпадают с вашей анкетой. 7 дней бесплатно." />
+    <meta name="twitter:title" content="ModelPro Agency — кастинги, съёмки и подработки в Telegram" />
+    <meta name="twitter:description" content="Бот читает сотни Telegram-каналов и присылает объявления, которые подходят под вашу анкету. 7 дней бесплатно." />
     <meta name="twitter:image" content="https://modelpro.agency/photos/h1.jpg" />
 
     <!-- Structured data -->
@@ -33,12 +34,12 @@
       "name": "ModelPro Agency",
       "email": "info@modelpro.agency",
       "url": "https://modelpro.agency",
-      "description": "Telegram-бот, который собирает кастинги и подработки из Telegram-каналов и присылает подходящие по анкете пользователя",
+      "description": "Telegram-бот, который собирает кастинги и подработки из Telegram-каналов и присылает подходящие по анкете",
       "sameAs": ["https://t.me/ModelProAgency_bot"]
     }
     </script>
 
-    <!-- FAQ structured data — должно совпадать с разделом «Вопросы и ответы» на главной -->
+    <!-- FAQ structured data — тексты совпадают с разделом «Вопросы и ответы» на главной -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
@@ -46,23 +47,23 @@
       "mainEntity": [
         {
           "@type": "Question",
-          "name": "ModelPro Agency — это кадровое агентство?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Нет. ModelPro Agency — информационный сервис: бот собирает объявления, опубликованные в Telegram-каналах, и показывает подходящие. Сервис не является работодателем, не проводит кастинги и не гарантирует трудоустройство." }
+          "name": "Что такое ModelPro Agency?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Telegram-бот, который читает каналы с кастингами и вакансиями и присылает вам подходящие объявления. Несмотря на слово «Agency» в названии, мы не кадровое агентство и не работодатель: кастинги проводят организаторы, мы помогаем их найти." }
         },
         {
           "@type": "Question",
-          "name": "Сколько стоит и есть ли бесплатный период?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Новые пользователи получают 7 дней полного доступа бесплатно. Затем подписка — от 499 ₽ в месяц. Без подписки бот присылает не больше одного уведомления в сутки." }
+          "name": "Откуда берутся объявления?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Из сотен Telegram-каналов, где организаторы, кастинг-директора и агентства публикуют кастинги и вакансии. Большинство каналов открытые, есть и закрытые." }
         },
         {
           "@type": "Question",
-          "name": "Как оплатить? Будут ли автоматические списания?",
-          "acceptedAnswer": { "@type": "Answer", "text": "В боте @ModelProAgency_bot: главное меню → «Оформить подписку» → выберите срок → «Оплатить». Оплата картой или через СБП на странице ЮKassa. Автосписаний нет." }
+          "name": "Нужен ли опыт работы моделью или актёром?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Нет. Опыт можно указать в анкете, но это необязательно. Для массовки, промо и подработок опыт обычно не нужен, а точные требования всегда написаны в самом объявлении." }
         },
         {
           "@type": "Question",
-          "name": "Как откликнуться на кастинг?",
-          "acceptedAnswer": { "@type": "Answer", "text": "Нажмите «Оригинал» под уведомлением: бот покажет исходный текст объявления, ссылку на пост и канал. Свяжитесь с автором способом, указанным в объявлении." }
+          "name": "Сколько это стоит?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Первые 7 дней бесплатно. Потом подписка от 499 ₽ в месяц, длинные сроки дешевле. Без подписки бот присылает одно объявление в сутки. Автосписаний нет." }
         }
       ]
     }

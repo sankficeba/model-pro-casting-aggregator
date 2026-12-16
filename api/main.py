@@ -9,6 +9,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from loguru import logger
 
 from api import admin as admin_module
+from api import public_feed
 from api.auth import TelegramUser, current_user, is_admin_user
 from api.reference_data import all_refs
 from api.schemas import (
@@ -141,6 +142,10 @@ app.include_router(admin_module.router)
 @app.get("/api/health")
 async def health() -> dict:
     return {"status": "ok"}
+
+
+# Публичная лента для лендинга (без авторизации, только чтение).
+app.include_router(public_feed.router)
 
 
 @app.get("/api/me")

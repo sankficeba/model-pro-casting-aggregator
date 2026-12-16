@@ -38,7 +38,7 @@ function LegalLayout({ title, lead, children }: { title: string; lead?: string; 
   return (
     <SiteShell>
       <div className="s-doc-hero">
-        <div className="s-container">
+        <div className="s-wrap">
           <nav className="s-crumbs" aria-label={t("Навигационная цепочка", "Breadcrumb")}>
             <a href="/">{t("Главная", "Home")}</a> / <span>{t("Документы", "Documents")}</span>
           </nav>
@@ -46,7 +46,7 @@ function LegalLayout({ title, lead, children }: { title: string; lead?: string; 
           {lead && <p className="s-lead" style={{ marginTop: 12, maxWidth: 680 }}>{lead}</p>}
         </div>
       </div>
-      <div className="s-container s-doc-layout">
+      <div className="s-wrap s-doc-layout">
         <aside className="s-doc-aside">
           <nav aria-label={t("Документы", "Documents")}>
             <h2>{t("Документы", "Documents")}</h2>
@@ -265,20 +265,20 @@ export function ContactsPage() {
       <div className="legal">
         <div className="meta">
           {t(
-            "Если у вас возникли вопросы по работе Сервиса, оплате или удалению данных — напишите нам. Мы отвечаем в течение 1 рабочего дня.",
-            "If you have questions about the Service, payments, or data deletion — write to us. We respond within 1 business day.",
+            "Пишите, если есть вопросы по работе сервиса, оплате или удалению данных. Мы отвечаем в течение одного рабочего дня.",
+            "Get in touch about the service, payments or deleting your data. We reply within one working day.",
           )}
         </div>
 
         <div className="section-title"><span className="section-num">1</span><h2>{t("Способы связи", "Ways to Get in Touch")}</h2></div>
         <h3>{t("Вопросы по работе бота", "Questions about the bot")}</h3>
         <p>{t("Откройте бота", "Open the bot")} <a href={BOT_URL} target="_blank" rel="noopener noreferrer">@{BOT_USERNAME}</a>{t(
-          ", отправьте /menu и нажмите «Сообщить о проблеме». Опишите ситуацию одним сообщением — оно уйдёт администратору.",
+          ", отправьте /menu и нажмите «Сообщить о проблеме». Опишите ситуацию одним сообщением, и оно уйдёт администратору.",
           ", send /menu and tap “Report a problem”. Describe the issue in one message — it goes straight to the admin.",
         )}</p>
         <h3>{t("Оплата, удаление данных, юридические вопросы", "Payments, data deletion, legal questions")}</h3>
         <p><a href={`mailto:${EMAIL}`}>{EMAIL}</a><br />
-        {t("Укажите в письме ваш Telegram-username — так мы быстрее найдём аккаунт.", "Include your Telegram username in the email so we can find your account faster.")}</p>
+        {t("Укажите в письме ваш username в Telegram, чтобы мы быстрее нашли аккаунт.", "Include your Telegram username in the email so we can find your account faster.")}</p>
 
         <div className="section-title"><span className="section-num">2</span><h2>{t("Реквизиты", "Registration Details")}</h2></div>
         <table className="req">
