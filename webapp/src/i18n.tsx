@@ -17,7 +17,8 @@ export type Lang = "ru" | "en";
 const STORAGE_KEY = "mpa_lang";
 
 function detectLang(): Lang {
-  const stored = localStorage.getItem(STORAGE_KEY);
+  let stored: string | null = null;
+  try { stored = localStorage.getItem(STORAGE_KEY); } catch { /* приватный режим */ }
   if (stored === "ru" || stored === "en") return stored;
   const code = tg?.initDataUnsafe?.user?.language_code ?? navigator.language;
   return (code ?? "").toLowerCase().startsWith("en") ? "en" : "ru";

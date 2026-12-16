@@ -55,15 +55,19 @@ function useFeed(lang: Lang) {
   useEffect(() => {
     let alive = true;
     setState((s) => ({ ...s, status: s.items.length ? "ok" : "loading" }));
-    fetch(`/api/public/castings?lang=${lang}`, { headers: { Accept: "application/json" } })
+    // Таймаут: при плохой сети показываем сообщение, а не вечный скелетон.
+    const ctrl = new AbortController();
+    const timer = window.setTimeout(() => ctrl.abort(), 10000);
+    fetch(`/api/public/castings?lang=${lang}`, { headers: { Accept: "application/json" }, signal: ctrl.signal })
       .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
       .then((d: { items?: FeedItem[] }) => {
         if (!alive) return;
         const items = Array.isArray(d.items) ? d.items : [];
         setState({ status: items.length ? "ok" : "error", items });
       })
-      .catch(() => alive && setState({ status: "error", items: [] }));
-    return () => { alive = false; };
+      .catch(() => alive && setState({ status: "error", items: [] }))
+      .finally(() => window.clearTimeout(timer));
+    return () => { alive = false; window.clearTimeout(timer); ctrl.abort(); };
   }, [lang]);
   return state;
 }

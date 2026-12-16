@@ -3,6 +3,9 @@
 }
 
 modelpro.agency, www.modelpro.agency {
+    # Сжатие для ответов API и для прямого доступа без Cloudflare.
+    encode zstd gzip
+
     header {
         Strict-Transport-Security "max-age=31536000; includeSubDomains"
         X-Content-Type-Options "nosniff"
