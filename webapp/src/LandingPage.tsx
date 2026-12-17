@@ -217,7 +217,7 @@ function Hero({ t, sample, endRef }: { t: T; sample: FeedItem | null; endRef: Re
         </div>
         <div className="s-hero__visual">
           <figure className="s-hero__photo">
-            <img src="/photos/h2.jpg" alt="" width={1400} height={1750} decoding="async" />
+            <img src="/photos/h2.jpg" srcSet="/photos/h2-480.webp 480w, /photos/h2-800.webp 800w, /photos/h2-1100.webp 1100w" sizes="(min-width: 960px) 22vw, 50vw" alt="" width={1400} height={1750} decoding="async" />
             <figcaption className="s-hero__caption">{t("Кастинги · Съёмки · События", "Castings · Shoots · Events")}</figcaption>
           </figure>
           <div className="s-hero__phone">

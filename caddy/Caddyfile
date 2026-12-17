@@ -1,5 +1,11 @@
 {
     email georgec3625@gmail.com
+    # Только HTTP/1.1 и HTTP/2: UDP 443 наружу не проброшен (haproxy — TCP),
+    # а в РФ QUIC часто режется. Без этого Caddy шлёт alt-svc: h3, и браузер
+    # тратит время на попытки HTTP/3.
+    servers {
+        protocols h1 h2
+    }
 }
 
 modelpro.agency, www.modelpro.agency {
